@@ -13,7 +13,7 @@ export type CraftKind =
 export type SpotStatus = 'open' | 'later' | 'closed';
 export type SpotCategory = 'craft' | 'food' | 'heritage';
 export type SpotFilter = 'all' | 'top_rated' | 'open' | 'gi' | 'short' | 'eats';
-export type TravelerTab = 'discover' | 'trail' | 'navigate' | 'passes';
+export type TravelerTab = 'discover' | 'gems' | 'trail' | 'navigate' | 'passes';
 
 export interface LatLng {
   lat: number;

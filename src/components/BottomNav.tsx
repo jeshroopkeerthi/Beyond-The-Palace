@@ -1,9 +1,9 @@
 import {
-  BookOpen,
   Compass,
   Map,
   Navigation,
   QrCode,
+  Sparkles,
   Store,
   Tags,
   UserRound,
@@ -103,10 +103,10 @@ export function BottomNav({ portal }: { portal: Portal }) {
           icon={<Compass className="size-5" />}
         />
         <NavButton
-          label="My Trail"
-          active={activeTab === 'trail'}
-          onClick={() => setActiveTab('trail')}
-          icon={<Map className="size-5" />}
+          label="Gems"
+          active={activeTab === 'gems'}
+          onClick={() => setActiveTab('gems')}
+          icon={<Sparkles className="size-5" />}
         />
         <div className="relative flex flex-col items-center justify-end pb-1">
           <button
@@ -120,16 +120,16 @@ export function BottomNav({ portal }: { portal: Portal }) {
           <span className="text-[9px] font-bold leading-none text-primary">Scan QR</span>
         </div>
         <NavButton
+          label="My Trail"
+          active={activeTab === 'trail'}
+          onClick={() => setActiveTab('trail')}
+          icon={<Map className="size-5" />}
+        />
+        <NavButton
           label="Navigate"
           active={activeTab === 'navigate'}
           onClick={() => setActiveTab('navigate')}
           icon={<Navigation className="size-5" />}
-        />
-        <NavButton
-          label="Passes"
-          active={activeTab === 'passes'}
-          onClick={() => setActiveTab('passes')}
-          icon={<BookOpen className="size-5" />}
         />
       </nav>
     </div>

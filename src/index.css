@@ -45,36 +45,37 @@
 :root {
   color-scheme: light;
   --radius: 1rem;
-  --background: #f9f6f0;
-  --foreground: #23211d;
-  --card: #f2ede2;
-  --card-foreground: #23211d;
-  --popover: #fcfaf5;
-  --popover-foreground: #23211d;
-  --primary: #3d462b;
-  --primary-foreground: #f9f6f0;
-  --secondary: #6b754e;
-  --secondary-foreground: #f9f6f0;
-  --muted: #ebe5d8;
-  --muted-foreground: #5c584e;
-  --accent: #c69c46;
-  --accent-foreground: #23211d;
-  --destructive: #9f2525;
-  --destructive-foreground: #f9f6f0;
-  --border: #dfd6c3;
-  --input: #d8ceb8;
-  --ring: #c69c46;
-  --live: #485935;
-  --live-foreground: #f9f6f0;
-  --heritage: #c69c46;
-  --heritage-foreground: #23211d;
-  --surface: #efeae0;
-  --surface-foreground: #23211d;
-  --rosewood-soft: rgba(61, 70, 43, 0.08);
-  --emerald-soft: rgba(107, 117, 78, 0.13);
-  --ochre-soft: rgba(198, 156, 70, 0.16);
-  --shadow-paper-value: 0 10px 28px -18px rgba(35, 33, 29, 0.18), 0 2px 6px -2px rgba(35, 33, 29, 0.05);
-  --shadow-lifted-value: 0 22px 58px -20px rgba(35, 33, 29, 0.24), 0 6px 16px -6px rgba(61, 70, 43, 0.12);
+  --background: #f3ebdd;
+  --foreground: #211a16;
+  --card: #ede3d1;
+  --card-foreground: #211a16;
+  --popover: #f8f2e7;
+  --popover-foreground: #211a16;
+  --primary: #211a16;
+  --primary-foreground: #f3ebdd;
+  --secondary: #333d32;
+  --secondary-foreground: #f3ebdd;
+  --muted: #e6dac5;
+  --muted-foreground: #5c4e43;
+  --accent: #b58b50;
+  --accent-foreground: #211a16;
+  --destructive: #713b32;
+  --destructive-foreground: #f3ebdd;
+  --border: #d9ccb4;
+  --input: #d2c3a8;
+  --ring: #b58b50;
+  --live: #333d32;
+  --live-foreground: #f3ebdd;
+  --heritage: #b58b50;
+  --heritage-foreground: #211a16;
+  --terracotta: #713b32;
+  --surface: #ece2cf;
+  --surface-foreground: #211a16;
+  --rosewood-soft: rgba(113, 59, 50, 0.11);
+  --emerald-soft: rgba(51, 61, 50, 0.12);
+  --ochre-soft: rgba(181, 139, 80, 0.18);
+  --shadow-paper-value: 0 12px 32px -20px rgba(33, 26, 22, 0.24), 0 2px 6px -2px rgba(33, 26, 22, 0.08);
+  --shadow-lifted-value: 0 26px 64px -22px rgba(33, 26, 22, 0.34), 0 6px 18px -6px rgba(113, 59, 50, 0.14);
 }
 
 .dark {
@@ -412,6 +413,57 @@
 
 .splash-glow {
   animation: splash-pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Subtle archival film grain overlay for editorial heritage warmth */
+.film-grain {
+  position: relative;
+}
+
+.film-grain::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.028;
+  background-image: radial-gradient(#211a16 0.6px, transparent 0.6px);
+  background-size: 4px 4px;
+}
+
+/* Vintage newspaper hairline column rule */
+.chronicle-rule {
+  border-top: 3px double rgba(33, 26, 22, 0.35);
+  border-bottom: 1px solid rgba(33, 26, 22, 0.22);
+}
+
+/* Ornamental gold divider */
+.ornament-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #b58b50;
+}
+
+.ornament-divider::before,
+.ornament-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(181, 139, 80, 0.65), transparent);
+}
+
+/* Smooth magnetic hover helper */
+.magnetic-btn {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.magnetic-btn:hover {
+  transform: translateY(-2px) scale(1.015);
+}
+
+.magnetic-btn:active {
+  transform: translateY(0) scale(0.985);
 }
 
 [data-sonner-toast] {

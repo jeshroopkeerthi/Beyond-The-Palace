@@ -13,12 +13,12 @@ export function PortalLanding() {
   }, []);
 
   return (
-    <div className="min-h-screen w-full bg-[#F9F6F0]">
+    <div className="film-grain min-h-screen w-full bg-[#F3EBDD]">
       {showSplash && <SplashIntro onDone={handleSplashDone} />}
 
       <div className="grid min-h-screen w-full lg:grid-cols-[1.05fr_0.95fr]">
-        {/* Left cover panel — Deep Olive */}
-        <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#3D462B] via-[#313922] to-[#1F2416] px-7 py-8 text-[#F9F6F0] sm:px-12 sm:py-12">
+        {/* Left cover panel — Heritage Brown to Terracotta */}
+        <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#211A16] via-[#3A2721] to-[#713B32] px-7 py-8 text-[#F3EBDD] sm:px-12 sm:py-12">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full border border-white/15"
@@ -91,17 +91,17 @@ export function PortalLanding() {
           </div>
         </aside>
 
-        {/* Right Raw Silk Ivory portal selection panel */}
-        <main className="flex flex-col items-center justify-center bg-[#F9F6F0] px-6 py-10 sm:px-12">
+        {/* Right Ivory portal selection panel */}
+        <main className="flex flex-col items-center justify-center bg-[#F3EBDD] px-6 py-10 sm:px-12">
           <div className="w-full max-w-md">
             <div className="mb-8">
-              <p className="font-display text-[38px] font-bold leading-none tracking-[-0.03em] text-[#3D462B]">
-                Beyond <span className="text-[#C69C46]">The Palace</span>
+              <p className="font-display text-[38px] font-bold leading-none tracking-[-0.03em] text-[#211A16]">
+                Beyond <span className="text-[#B58B50]">The Palace</span>
               </p>
-              <h2 className="mt-5 font-display text-[28px] font-medium tracking-[-0.02em] text-[#23211D]">
+              <h2 className="mt-5 font-display text-[28px] font-medium tracking-[-0.02em] text-[#211A16]">
                 Welcome Back
               </h2>
-              <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#6B754E]">
+              <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#713B32]">
                 Choose Your Portal to Enter
               </p>
             </div>
@@ -109,23 +109,23 @@ export function PortalLanding() {
             <div className="space-y-4">
               <Link
                 to="/traveler/login"
-                className="card-interactive group block rounded-3xl border border-[#DFD6C3] bg-[#F2EDE2] p-5 transition-colors hover:border-[#C69C46] hover:bg-white"
+                className="card-interactive group block rounded-3xl border border-[#D9CCB4] bg-[#F8F2E7] p-5 transition-colors hover:border-[#B58B50] hover:bg-white"
               >
                 <div className="flex items-start gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#3D462B] text-[#C69C46]">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#211A16] text-[#B58B50]">
                     <Compass className="size-6" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-2xl font-medium text-[#23211D]">
+                    <h3 className="font-display text-2xl font-medium text-[#211A16]">
                       Traveler Portal
                     </h3>
-                    <p className="mt-1 text-xs leading-5 text-[#5C584E]">
-                      Discover top-rated studios, fill the Mysuru Palace trail, scan craft QR tags,
-                      and navigate live.
+                    <p className="mt-1 text-xs leading-5 text-[#5C4E43]">
+                      Discover top-rated studios, Hidden Mysuru Gems, Then vs Now archives, and
+                      navigate live.
                     </p>
                   </div>
                 </div>
-                <span className="mt-4 flex min-h-12 w-full items-center justify-between rounded-full bg-[#C69C46] px-5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#23211D] transition-colors group-hover:bg-[#B88F3B]">
+                <span className="mt-4 flex min-h-12 w-full items-center justify-between rounded-full bg-[#B58B50] px-5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#211A16] transition-colors group-hover:bg-[#A67D43]">
                   Enter as Traveler
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                 </span>
@@ -133,30 +133,35 @@ export function PortalLanding() {
 
               <Link
                 to="/artisan/login"
-                className="card-interactive group block rounded-3xl border border-[#DFD6C3] bg-[#F2EDE2] p-5 transition-colors hover:border-[#C69C46] hover:bg-white"
+                className="card-interactive group block rounded-3xl border border-[#D9CCB4] bg-[#F8F2E7] p-5 transition-colors hover:border-[#B58B50] hover:bg-white"
               >
                 <div className="flex items-start gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#6B754E]/20 text-[#3D462B]">
-                    <Store className="size-6 text-[#3D462B]" />
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#333D32]/15 text-[#333D32]">
+                    <Store className="size-6 text-[#333D32]" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-2xl font-medium text-[#23211D]">
+                    <h3 className="font-display text-2xl font-medium text-[#211A16]">
                       Artisan Portal
                     </h3>
-                    <p className="mt-1 text-xs leading-5 text-[#5C584E]">
+                    <p className="mt-1 text-xs leading-5 text-[#5C4E43]">
                       Apply with your artisan license, list artifact price ranges, manage walk-ins,
                       and issue QR tags.
                     </p>
                   </div>
                 </div>
-                <span className="mt-4 flex min-h-12 w-full items-center justify-between rounded-full bg-[#3D462B] px-5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#F9F6F0] group-hover:bg-[#2F3721]">
+                <span className="mt-4 flex min-h-12 w-full items-center justify-between rounded-full bg-[#333D32] px-5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#F3EBDD] group-hover:bg-[#273026]">
                   Enter as Artisan
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                 </span>
               </Link>
             </div>
 
-            <p className="mt-7 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6B754E]">
+            <div className="ornament-divider mt-7" aria-hidden="true">
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#713B32]">
+                ✦ Mysuru ✦
+              </span>
+            </div>
+            <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5C4E43]">
               Where travelers meet the hands that shape Mysuru
             </p>
           </div>

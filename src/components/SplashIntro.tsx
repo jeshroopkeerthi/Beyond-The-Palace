@@ -28,7 +28,7 @@ export function SplashIntro({ onDone }: { onDone: () => void }) {
     <div
       role="status"
       aria-label="Opening Beyond The Palace"
-      className={`fixed inset-0 z-[2000] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#3D462B] via-[#2F3721] to-[#1D2214] px-6 text-[#F9F6F0] transition-all duration-500 ${
+      className={`film-grain fixed inset-0 z-[2000] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#211A16] via-[#2B201A] to-[#713B32] px-6 text-[#F3EBDD] transition-all duration-500 ${
         exiting ? 'pointer-events-none -translate-y-3 opacity-0' : 'translate-y-0 opacity-100'
       }`}
       style={{ transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)' }}

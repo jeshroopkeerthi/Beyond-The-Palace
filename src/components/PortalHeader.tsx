@@ -1,8 +1,10 @@
-import { CircleUserRound, MapPin } from 'lucide-react';
+import { BookOpen, CircleUserRound, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAppState } from '../context/AppStateContext';
 import type { Portal } from '../types';
 
 export function PortalHeader({ portal }: { portal: Portal }) {
+  const { activeTab, setActiveTab } = useAppState();
   const homePath = portal === 'traveler' ? '/traveler' : '/artisan';
   const profilePath = portal === 'traveler' ? '/traveler/profile' : '/artisan/profile';
 
@@ -22,15 +24,31 @@ export function PortalHeader({ portal }: { portal: Portal }) {
           <MapPin className="size-3.5 text-primary" /> Live Mysuru navigation
         </div>
 
-        <Link
-          to={profilePath}
-          aria-label="Open my profile"
-          className="pressable flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3 text-[11px] font-bold text-primary shadow-paper"
-        >
-          <CircleUserRound className="size-4" />
-          <span className="capitalize">{portal}</span>
-          <span className="hidden sm:inline">account</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          {portal === 'traveler' && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('passes')}
+              aria-pressed={activeTab === 'passes'}
+              className={`pressable flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold shadow-paper ${
+                activeTab === 'passes'
+                  ? 'border-[#211A16] bg-[#211A16] text-[#F3EBDD]'
+                  : 'border-border bg-card text-primary'
+              }`}
+            >
+              <BookOpen className="size-3.5" />
+              <span>Passes</span>
+            </button>
+          )}
+          <Link
+            to={profilePath}
+            aria-label="Open my profile"
+            className="pressable flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3 text-[11px] font-bold text-primary shadow-paper"
+          >
+            <CircleUserRound className="size-4" />
+            <span className="hidden capitalize sm:inline">{portal}</span>
+          </Link>
+        </div>
       </div>
     </header>
   );
