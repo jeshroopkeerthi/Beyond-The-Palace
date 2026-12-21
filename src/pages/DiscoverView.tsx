@@ -4,7 +4,10 @@ import {
   BadgeCheck,
   HeartHandshake,
   LoaderCircle,
+  Search,
+  SlidersHorizontal,
   Sparkles,
+  Star,
   Store,
   Users,
   X,
@@ -13,11 +16,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MysuruMap } from '../components/MysuruMap';
 import { SpotCard } from '../components/SpotCard';
 import { useAppState } from '../context/AppStateContext';
-import { filterSpots } from '../lib/format';
+import { filterSpots, formatINR } from '../lib/format';
 import type { SpotFilter } from '../types';
 
 const FILTER_OPTIONS: { id: SpotFilter; label: string; liveDot?: boolean }[] = [
   { id: 'all', label: 'All Gems' },
+  { id: 'top_rated', label: 'Top Rated' },
   { id: 'open', label: 'Open Right Now', liveDot: true },
   { id: 'gi', label: 'GI-Tagged Crafts' },
   { id: 'short', label: 'Under 2 Hours' },
@@ -29,16 +33,55 @@ export function DiscoverView() {
     spots,
     selectedSpotId,
     setSelectedSpotId,
+    openStory,
+    getSpotRating,
     showQuietTrail,
     dataLoading,
     dataError,
     refreshData,
   } = useAppState();
   const [filter, setFilter] = useState<SpotFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showBudget, setShowBudget] = useState(false);
+  const [maxBudget, setMaxBudget] = useState(10000);
   const [showAlert, setShowAlert] = useState(true);
   const carouselRef = useRef<HTMLDivElement>(null);
 
-  const visibleSpots = useMemo(() => filterSpots(spots, filter), [spots, filter]);
+  const visibleSpots = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = filterSpots(spots, filter).filter((s) => {
+      const matchesQuery =
+        !q ||
+        s.name.toLowerCase().includes(q) ||
+        s.shortName.toLowerCase().includes(q) ||
+        s.neighborhood.toLowerCase().includes(q) ||
+        s.artisan.toLowerCase().includes(q) ||
+        s.story.toLowerCase().includes(q) ||
+        s.materials.some((m) => m.toLowerCase().includes(q));
+      const minArtifact = s.artifactPriceMin ?? s.price;
+      const matchesBudget = maxBudget >= 10000 || minArtifact <= maxBudget;
+      return matchesQuery && matchesBudget;
+    });
+    return [...filtered].sort((a, b) => {
+      const ra = getSpotRating(a.id);
+      const rb = getSpotRating(b.id);
+      if (rb.average !== ra.average) return rb.average - ra.average;
+      return rb.count - ra.count;
+    });
+  }, [spots, filter, searchQuery, maxBudget, getSpotRating]);
+
+  const topSuggestedSpots = useMemo(
+    () =>
+      [...spots]
+        .sort((a, b) => {
+          const ra = getSpotRating(a.id);
+          const rb = getSpotRating(b.id);
+          if (rb.average !== ra.average) return rb.average - ra.average;
+          return rb.count - ra.count;
+        })
+        .slice(0, 3),
+    [spots, getSpotRating],
+  );
   const openGiCount = useMemo(
     () => spots.filter((s) => s.giTagged && s.status === 'open').length,
     [spots],
@@ -138,7 +181,69 @@ export function DiscoverView() {
         </aside>
       )}
 
-      <div className="sticky top-[82px] z-30 -mx-4 mt-5 border-y border-border/60 bg-background/95 px-4 py-3 backdrop-blur-md">
+      <div className="sticky top-[82px] z-30 -mx-4 mt-5 space-y-2.5 border-y border-border/60 bg-background/95 px-4 py-3 backdrop-blur-md">
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-3.5 size-4 text-muted-foreground" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search craft, area, artisan, or material…"
+              className="min-h-11 w-full rounded-full border border-input bg-card pl-10 pr-9 text-xs font-medium placeholder:text-muted-foreground/80"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-1.5 top-1.5 flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-background"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            aria-pressed={showBudget}
+            onClick={() => setShowBudget((v) => !v)}
+            className={`pressable flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[11px] font-bold ${
+              showBudget || maxBudget < 10000
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-card text-muted-foreground'
+            }`}
+          >
+            <SlidersHorizontal className="size-3.5" />
+            <span className="hidden sm:inline">Budget</span>
+          </button>
+        </div>
+
+        {showBudget && (
+          <div className="fade-enter rounded-2xl border border-border bg-card px-4 py-3">
+            <div className="flex items-center justify-between text-[11px] font-bold">
+              <span className="text-muted-foreground">Artifact / entry budget (up to)</span>
+              <span className="numeric text-primary">
+                {maxBudget >= 10000 ? 'Any price' : formatINR(maxBudget)}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={200}
+              max={10000}
+              step={200}
+              value={maxBudget}
+              onChange={(e) => setMaxBudget(Number(e.target.value))}
+              className="mt-2 w-full accent-primary"
+              aria-label="Maximum artifact price budget"
+            />
+            <div className="numeric flex justify-between text-[9px] text-muted-foreground">
+              <span>₹200</span>
+              <span>₹5,000</span>
+              <span>Any</span>
+            </div>
+          </div>
+        )}
+
         <div
           className="hide-scrollbar flex gap-2 overflow-x-auto"
           role="group"
@@ -219,6 +324,50 @@ export function DiscoverView() {
               </p>
             </div>
           </div>
+
+          {topSuggestedSpots.length > 0 && (
+            <section className="mt-5 rounded-3xl border border-border bg-card p-4 shadow-paper">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="section-kicker text-primary">Recommended for you</p>
+                  <h3 className="mt-0.5 font-display text-xl font-semibold">
+                    Top rated by travelers
+                  </h3>
+                </div>
+                <Star className="size-5 fill-heritage text-heritage" />
+              </div>
+
+              <div className="mt-3 space-y-2">
+                {topSuggestedSpots.map((spot, idx) => {
+                  const r = getSpotRating(spot.id);
+                  return (
+                    <button
+                      key={spot.id}
+                      type="button"
+                      onClick={() => openStory(spot.id)}
+                      className="pressable flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background p-3 text-left"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="numeric flex size-7 shrink-0 items-center justify-center rounded-full bg-ochre-soft text-xs font-extrabold text-primary">
+                          #{idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-bold">{spot.shortName}</p>
+                          <p className="truncate text-[10px] text-muted-foreground">
+                            {spot.neighborhood} · {spot.artisan}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="numeric flex shrink-0 items-center gap-1 rounded-full bg-ochre-soft px-2.5 py-1 text-[10px] font-extrabold text-primary">
+                        <Star className="size-3 fill-heritage text-heritage" />
+                        {r.count > 0 ? `${r.average} (${r.count})` : 'New'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           <button
             type="button"

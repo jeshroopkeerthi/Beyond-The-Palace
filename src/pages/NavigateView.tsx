@@ -15,8 +15,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { SatelliteMap } from '../components/SatelliteMap';
 import { useAppState } from '../context/AppStateContext';
 import { formatDistance } from '../lib/format';
-import { fetchRoute } from '../lib/routing';
+import { fetchRoute, haversineMeters } from '../lib/routing';
 import type { LatLng, TravelMode, WalkingRoute } from '../types';
+
+const MOVEMENT_THRESHOLD_METERS = 15;
 
 export function NavigateView() {
   const { spots, selectedSpotId, setSelectedSpotId } = useAppState();
@@ -28,9 +30,19 @@ export function NavigateView() {
   const [route, setRoute] = useState<WalkingRoute | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
   const [routeError, setRouteError] = useState('');
+  const [hasStartedMoving, setHasStartedMoving] = useState(false);
+  const [distanceMovedMeters, setDistanceMovedMeters] = useState(0);
   const watchIdRef = useRef<number | null>(null);
+  const startLocationRef = useRef<LatLng | null>(null);
 
   const selectedSpot = spots.find((s) => s.id === selectedSpotId) ?? spots[0];
+
+  // Reset movement tracking whenever the destination changes
+  useEffect(() => {
+    setHasStartedMoving(false);
+    setDistanceMovedMeters(0);
+    startLocationRef.current = null;
+  }, [selectedSpotId]);
 
   const stopWatching = useCallback(() => {
     if (watchIdRef.current !== null && navigator.geolocation) {
@@ -52,9 +64,21 @@ export function NavigateView() {
     setWatching(true);
     watchIdRef.current = navigator.geolocation.watchPosition(
       (pos) => {
-        setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        const nextLoc: LatLng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setUserLocation(nextLoc);
         setAccuracy(pos.coords.accuracy);
         setLocError('');
+
+        if (!startLocationRef.current) {
+          startLocationRef.current = nextLoc;
+          return;
+        }
+        const moved = haversineMeters(startLocationRef.current, nextLoc);
+        setDistanceMovedMeters(moved);
+        const speed = pos.coords.speed ?? 0;
+        if (moved >= MOVEMENT_THRESHOLD_METERS || speed > 0.6) {
+          setHasStartedMoving(true);
+        }
       },
       (err) => {
         setWatching(false);
@@ -108,9 +132,10 @@ export function NavigateView() {
         Mysuru, beneath <span className="italic text-primary">your feet.</span>
       </h1>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
-        Live satellite view with traffic conditions and ETA. Your location appears as a{' '}
-        <strong className="text-foreground">triangle pin</strong> and your destination as a{' '}
-        <strong className="text-foreground">round dot</strong>.
+        Live satellite view with ETA. Traffic signs appear{' '}
+        <strong className="text-foreground">only after you start moving</strong> toward your
+        destination. Your location appears as a <strong className="text-foreground">triangle pin</strong>{' '}
+        and your destination as a <strong className="text-foreground">round dot</strong>.
       </p>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
@@ -120,12 +145,16 @@ export function NavigateView() {
           onSelectSpot={(id) => {
             setSelectedSpotId(id);
             setRoute(null);
+            setHasStartedMoving(false);
+            setDistanceMovedMeters(0);
+            startLocationRef.current = null;
           }}
           userLocation={userLocation}
           route={route}
           travelMode={travelMode}
           showTrafficControl
           defaultTrafficOn
+          hasStartedMoving={hasStartedMoving}
         />
 
         <div className="space-y-4">
@@ -259,17 +288,31 @@ export function NavigateView() {
                       <Clock3 className="size-3.5" />
                       {etaMinutes} min · {formatDistance(route.distanceMeters)}
                     </span>
-                    <span className="flex items-center gap-1 text-[10px]">
-                      <TrafficCone className="size-3" />
-                      {travelMode === 'driving'
-                        ? route.trafficLevel === 'heavy'
-                          ? 'Heavy'
-                          : route.trafficLevel === 'moderate'
-                            ? 'Moderate'
-                            : 'Clear'
-                        : 'On foot'}
-                    </span>
+                    {hasStartedMoving ? (
+                      <span className="flex items-center gap-1 text-[10px]">
+                        <TrafficCone className="size-3" />
+                        {travelMode === 'driving'
+                          ? route.trafficLevel === 'heavy'
+                            ? 'Heavy'
+                            : route.trafficLevel === 'moderate'
+                              ? 'Moderate'
+                              : 'Clear'
+                          : 'On foot'}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-semibold text-muted-foreground">
+                        Start moving for traffic
+                      </span>
+                    )}
                   </div>
+                )}
+
+                {route && !hasStartedMoving && (
+                  <p className="mt-2 text-center text-[10px] leading-4 text-muted-foreground">
+                    Traffic signs appear automatically once you move at least{' '}
+                    {MOVEMENT_THRESHOLD_METERS} m toward {selectedSpot?.shortName}
+                    {distanceMovedMeters > 0 ? ` (${Math.round(distanceMovedMeters)} m so far)` : ''}.
+                  </p>
                 )}
 
                 <button

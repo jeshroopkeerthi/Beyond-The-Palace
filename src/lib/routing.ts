@@ -1,6 +1,6 @@
 import type { LatLng, Spot, TravelMode, WalkingRoute } from '../types';
 
-function haversineMeters(a: LatLng, b: LatLng): number {
+export function haversineMeters(a: LatLng, b: LatLng): number {
   const R = 6371000;
   const toRad = (deg: number) => (deg * Math.PI) / 180;
   const dLat = toRad(b.lat - a.lat);

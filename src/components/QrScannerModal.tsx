@@ -1,6 +1,7 @@
 import {
   BadgeCheck,
   Camera,
+  CameraOff,
   HeartHandshake,
   Hourglass,
   MapPin,
@@ -10,12 +11,24 @@ import {
   ScanLine,
   Search,
   ShieldCheck,
+  SwitchCamera,
 } from 'lucide-react';
+import jsQR from 'jsqr';
 import { QRCodeSVG } from 'qrcode.react';
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useAppState } from '../context/AppStateContext';
 import type { CraftPassport } from '../types';
 import { SheetModal } from './SheetModal';
+
+interface BarcodeDetectorLike {
+  detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>>;
+}
+
+declare global {
+  interface Window {
+    BarcodeDetector?: new (opts?: { formats?: string[] }) => BarcodeDetectorLike;
+  }
+}
 
 export function QrScannerModal() {
   const { scannerOpen, setScannerOpen, crafts, tipCraft } = useAppState();
@@ -23,7 +36,195 @@ export function QrScannerModal() {
   const [scanned, setScanned] = useState<CraftPassport | null>(null);
   const [query, setQuery] = useState('');
   const [lookupError, setLookupError] = useState('');
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraStarting, setCameraStarting] = useState(false);
+  const [cameraError, setCameraError] = useState('');
+  const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
+  const [cameraHint, setCameraHint] = useState('');
+
   const timerRef = useRef<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const scanFrameRef = useRef<number | null>(null);
+  const lastMissRef = useRef<{ value: string; at: number } | null>(null);
+
+  const stopCamera = useCallback(() => {
+    if (scanFrameRef.current !== null) {
+      window.cancelAnimationFrame(scanFrameRef.current);
+      scanFrameRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setCameraActive(false);
+    setCameraStarting(false);
+    setCameraHint('');
+  }, []);
+
+  const matchCraftValue = useCallback(
+    (rawValue: string): CraftPassport | undefined => {
+      const q = rawValue.trim().toLowerCase();
+      if (!q) return undefined;
+      return crafts.find(
+        (c) =>
+          c.certificationId.toLowerCase() === q ||
+          c.id.toLowerCase() === q ||
+          `btp:verify:${c.certificationId}:${c.id}`.toLowerCase() === q,
+      );
+    },
+    [crafts],
+  );
+
+  const startScan = useCallback(
+    (craft: CraftPassport) => {
+      stopCamera();
+      setLookupError('');
+      setCameraError('');
+      setMode('scanning');
+      timerRef.current = window.setTimeout(() => {
+        setScanned(craft);
+        setMode('result');
+      }, 550);
+    },
+    [stopCamera],
+  );
+
+  const startCamera = useCallback(
+    async (preferredFacing: 'environment' | 'user' = facingMode) => {
+      setCameraError('');
+      setLookupError('');
+      setCameraHint('');
+
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setCameraError(
+          'Camera access is not supported in this browser. Please enter the certification ID below or select a registered craft.',
+        );
+        return;
+      }
+
+      stopCamera();
+      setCameraStarting(true);
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: preferredFacing },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
+          audio: false,
+        });
+
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play();
+        }
+        setCameraActive(true);
+        setCameraStarting(false);
+        lastMissRef.current = null;
+
+        const hasBarcodeDetector = typeof window.BarcodeDetector === 'function';
+        let detector: BarcodeDetectorLike | null = null;
+        if (hasBarcodeDetector && window.BarcodeDetector) {
+          try {
+            detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+          } catch {
+            detector = null;
+          }
+        }
+
+        setCameraHint('Hold any Craft QR code in front of the camera — scanning live…');
+
+        const handleDecoded = (raw: string) => {
+          const cleaned = raw.trim();
+          if (!cleaned) return false;
+          const found = matchCraftValue(cleaned);
+          if (found) {
+            startScan(found);
+            return true;
+          }
+          const now = Date.now();
+          if (
+            !lastMissRef.current ||
+            lastMissRef.current.value !== cleaned ||
+            now - lastMissRef.current.at > 2500
+          ) {
+            lastMissRef.current = { value: cleaned, at: now };
+            setQuery(cleaned);
+            setLookupError(
+              'Hmm, this seal isn’t in our royal ledger yet! We couldn’t find this QR in the Beyond the Palace registry.',
+            );
+          }
+          return false;
+        };
+
+        const tick = async () => {
+          const video = videoRef.current;
+          if (!video || !streamRef.current) return;
+
+          if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+            try {
+              if (detector) {
+                const codes = await detector.detect(video);
+                if (codes.length > 0 && codes[0].rawValue) {
+                  if (handleDecoded(codes[0].rawValue)) return;
+                }
+              }
+
+              // Reliable cross-browser fallback via jsQR on offscreen canvas
+              let canvas = canvasRef.current;
+              if (!canvas) {
+                canvas = document.createElement('canvas');
+                canvasRef.current = canvas;
+              }
+              const targetW = Math.min(640, video.videoWidth);
+              const scale = targetW / video.videoWidth;
+              const targetH = Math.round(video.videoHeight * scale);
+              canvas.width = targetW;
+              canvas.height = targetH;
+              const ctx = canvas.getContext('2d', { willReadFrequently: true });
+              if (ctx) {
+                ctx.drawImage(video, 0, 0, targetW, targetH);
+                const imgData = ctx.getImageData(0, 0, targetW, targetH);
+                const decoded = jsQR(imgData.data, targetW, targetH, {
+                  inversionAttempts: 'dontInvert',
+                });
+                if (decoded?.data) {
+                  if (handleDecoded(decoded.data)) return;
+                }
+              }
+            } catch {
+              // Ignore transient frame errors and keep scanning
+            }
+          }
+
+          scanFrameRef.current = window.requestAnimationFrame(() => {
+            void tick();
+          });
+        };
+
+        scanFrameRef.current = window.requestAnimationFrame(() => {
+          void tick();
+        });
+      } catch (err) {
+        stopCamera();
+        const message =
+          err instanceof DOMException && err.name === 'NotAllowedError'
+            ? 'Camera permission was denied. Allow camera access in your browser settings and try again.'
+            : err instanceof DOMException && err.name === 'NotFoundError'
+              ? 'No camera was found on this device. Enter the certification ID below instead.'
+              : 'Could not start the camera. Close other apps using it and try again.';
+        setCameraError(message);
+      }
+    },
+    [facingMode, matchCraftValue, startScan, stopCamera],
+  );
 
   useEffect(() => {
     if (scannerOpen) {
@@ -31,35 +232,35 @@ export function QrScannerModal() {
       setScanned(null);
       setQuery('');
       setLookupError('');
+      setCameraError('');
+    } else {
+      stopCamera();
     }
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
+      stopCamera();
     };
-  }, [scannerOpen]);
+  }, [scannerOpen, stopCamera]);
 
   if (!scannerOpen) return null;
 
-  const startScan = (craft: CraftPassport) => {
-    setLookupError('');
-    setMode('scanning');
-    timerRef.current = window.setTimeout(() => {
-      setScanned(craft);
-      setMode('result');
-    }, 650);
+  const handleToggleFacing = () => {
+    const next = facingMode === 'environment' ? 'user' : 'environment';
+    setFacingMode(next);
+    if (cameraActive) {
+      void startCamera(next);
+    }
   };
 
   const handleLookup = (e: FormEvent) => {
     e.preventDefault();
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     if (!q) return;
-    const match = crafts.find(
-      (c) =>
-        c.certificationId.toLowerCase() === q ||
-        c.id.toLowerCase() === q ||
-        `btp:verify:${c.certificationId}:${c.id}`.toLowerCase() === q,
-    );
+    const match = matchCraftValue(q);
     if (!match) {
-      setLookupError('No matching craft passport found in Supabase for that ID.');
+      setLookupError(
+        'Hmm, this seal isn’t in our royal ledger yet! We couldn’t find this QR in the Beyond the Palace registry.',
+      );
       return;
     }
     startScan(match);
@@ -68,7 +269,14 @@ export function QrScannerModal() {
   const activeCraft = scanned ? (crafts.find((c) => c.id === scanned.id) ?? scanned) : null;
 
   return (
-    <SheetModal title="Scan Craft QR" onClose={() => setScannerOpen(false)} variant="modal">
+    <SheetModal
+      title="Scan Craft QR"
+      onClose={() => {
+        stopCamera();
+        setScannerOpen(false);
+      }}
+      variant="modal"
+    >
       {mode === 'result' && activeCraft ? (
         <div className="fade-enter p-5">
           <div className="overflow-hidden rounded-3xl border border-live/40 bg-emerald-soft">
@@ -181,25 +389,81 @@ export function QrScannerModal() {
         </div>
       ) : (
         <div className="p-5">
-          <div className="relative h-48 overflow-hidden rounded-3xl bg-foreground shadow-inner">
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Camera className="size-10 text-background/25" />
-            </div>
-            <div className="absolute left-1/2 top-4 size-40 -translate-x-1/2">
-              <span className="absolute left-0 top-0 size-8 rounded-tl-2xl border-l-4 border-t-4 border-heritage" />
-              <span className="absolute right-0 top-0 size-8 rounded-tr-2xl border-r-4 border-t-4 border-heritage" />
-              <span className="absolute bottom-0 left-0 size-8 rounded-bl-2xl border-b-4 border-l-4 border-heritage" />
-              <span className="absolute bottom-0 right-0 size-8 rounded-br-2xl border-b-4 border-r-4 border-heritage" />
-              {mode === 'scanning' && (
+          <div className="relative h-56 overflow-hidden rounded-3xl bg-foreground shadow-inner">
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              className={`h-full w-full object-cover ${cameraActive ? 'opacity-100' : 'opacity-0'}`}
+            />
+
+            {!cameraActive && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
+                <Camera className="size-10 text-background/35" />
+                <p className="text-[11px] font-semibold text-background/70">
+                  {cameraStarting ? 'Opening camera…' : 'Tap "Open Camera" to scan a QR tag live'}
+                </p>
+              </div>
+            )}
+
+            <div className="pointer-events-none absolute left-1/2 top-5 size-36 -translate-x-1/2">
+              <span className="absolute left-0 top-0 size-7 rounded-tl-2xl border-l-4 border-t-4 border-heritage" />
+              <span className="absolute right-0 top-0 size-7 rounded-tr-2xl border-r-4 border-t-4 border-heritage" />
+              <span className="absolute bottom-0 left-0 size-7 rounded-bl-2xl border-b-4 border-l-4 border-heritage" />
+              <span className="absolute bottom-0 right-0 size-7 rounded-br-2xl border-b-4 border-r-4 border-heritage" />
+              {(mode === 'scanning' || cameraActive) && (
                 <span className="scan-beam absolute inset-x-2 top-2 h-0.5 bg-heritage shadow-lifted" />
               )}
             </div>
-            <div className="absolute inset-x-4 bottom-3 rounded-full bg-foreground/75 px-3 py-1.5 text-center text-[10px] font-semibold text-background">
+
+            <div className="absolute inset-x-3 bottom-3 rounded-full bg-foreground/80 px-3 py-1.5 text-center text-[10px] font-semibold text-background backdrop-blur-sm">
               {mode === 'scanning'
                 ? 'Reading the maker’s story…'
-                : 'Enter a tag ID or select a verified craft below'}
+                : cameraActive
+                  ? cameraHint || 'Scanning for Craft QR code…'
+                  : 'Use your camera or enter a certification ID below'}
             </div>
           </div>
+
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              disabled={cameraStarting}
+              onClick={() => (cameraActive ? stopCamera() : void startCamera(facingMode))}
+              className={`pressable flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full text-xs font-bold ${
+                cameraActive
+                  ? 'border border-primary bg-background text-primary'
+                  : 'bg-live text-live-foreground'
+              }`}
+            >
+              {cameraActive ? <CameraOff className="size-4" /> : <Camera className="size-4" />}
+              {cameraStarting
+                ? 'Starting camera…'
+                : cameraActive
+                  ? 'Stop Camera'
+                  : 'Open Camera'}
+            </button>
+
+            {cameraActive && (
+              <button
+                type="button"
+                onClick={handleToggleFacing}
+                aria-label="Switch camera"
+                className="pressable flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-bold text-primary"
+              >
+                <SwitchCamera className="size-4" /> Flip
+              </button>
+            )}
+          </div>
+
+          {cameraError && (
+            <p
+              role="alert"
+              className="mt-2 rounded-xl bg-destructive/10 p-2.5 text-[10px] font-semibold leading-4 text-destructive"
+            >
+              {cameraError}
+            </p>
+          )}
 
           <form onSubmit={handleLookup} className="mt-4 flex gap-2">
             <div className="relative flex-1">

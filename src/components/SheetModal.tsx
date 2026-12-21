@@ -33,7 +33,7 @@ export function SheetModal({
 
   return (
     <div
-      className={`fade-enter fixed inset-0 z-50 flex bg-foreground/40 backdrop-blur-[2px] ${
+      className={`fade-enter fixed inset-0 z-[1100] flex bg-foreground/50 backdrop-blur-[3px] ${
         isDrawer
           ? 'items-end justify-center md:items-stretch md:justify-end'
           : 'items-center justify-center p-4'

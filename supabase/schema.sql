@@ -8,22 +8,51 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null default '',
   display_name text not null default '',
-  portal text not null check (portal in ('traveler', 'artisan')) default 'traveler',
+  portal text not null check (portal in ('traveler', 'artisan', 'admin')) default 'traveler',
+  approval_status text not null check (approval_status in ('pending', 'approved', 'rejected')) default 'approved',
+  license_file_name text,
+  license_data_url text,
+  rejection_reason text,
+  approved_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
+-- Safe migrations for existing installations
+alter table public.profiles drop constraint if exists profiles_portal_check;
+alter table public.profiles add constraint profiles_portal_check check (portal in ('traveler', 'artisan', 'admin'));
+alter table public.profiles add column if not exists approval_status text not null default 'approved';
+alter table public.profiles drop constraint if exists profiles_approval_status_check;
+alter table public.profiles add constraint profiles_approval_status_check check (approval_status in ('pending', 'approved', 'rejected'));
+alter table public.profiles add column if not exists license_file_name text;
+alter table public.profiles add column if not exists license_data_url text;
+alter table public.profiles add column if not exists rejection_reason text;
+alter table public.profiles add column if not exists approved_at timestamptz;
+
 alter table public.profiles enable row level security;
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and portal = 'admin'
+  );
+$$;
 
 drop policy if exists "Users can read own profile" on public.profiles;
 create policy "Users can read own profile"
   on public.profiles for select
-  using (auth.uid() = id);
+  using (auth.uid() = id or public.is_admin());
 
 drop policy if exists "Users can update own profile" on public.profiles;
 create policy "Users can update own profile"
   on public.profiles for update
-  using (auth.uid() = id);
+  using (auth.uid() = id or public.is_admin());
 
 create or replace function public.handle_new_user()
 returns trigger
@@ -31,8 +60,29 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  requested_portal text;
 begin
-  insert into public.profiles (id, email, display_name, portal)
+  requested_portal := case
+    when new.raw_user_meta_data->>'portal' in ('traveler', 'artisan', 'admin')
+      then new.raw_user_meta_data->>'portal'
+    else 'traveler'
+  end;
+
+  -- Never allow self-registration as admin from client metadata
+  if requested_portal = 'admin' then
+    requested_portal := 'traveler';
+  end if;
+
+  insert into public.profiles (
+    id,
+    email,
+    display_name,
+    portal,
+    approval_status,
+    license_file_name,
+    license_data_url
+  )
   values (
     new.id,
     coalesce(new.email, ''),
@@ -41,11 +91,10 @@ begin
       new.raw_user_meta_data->>'full_name',
       split_part(coalesce(new.email, ''), '@', 1)
     ),
-    case
-      when new.raw_user_meta_data->>'portal' in ('traveler', 'artisan')
-        then new.raw_user_meta_data->>'portal'
-      else 'traveler'
-    end
+    requested_portal,
+    case when requested_portal = 'artisan' then 'pending' else 'approved' end,
+    new.raw_user_meta_data->>'license_file_name',
+    new.raw_user_meta_data->>'license_data_url'
   )
   on conflict (id) do nothing;
   return new;
@@ -74,6 +123,8 @@ create table if not exists public.spots (
   opens_at text,
   duration integer not null default 45 check (duration > 0),
   price integer not null default 0 check (price >= 0),
+  artifact_price_min integer check (artifact_price_min is null or artifact_price_min >= 0),
+  artifact_price_max integer check (artifact_price_max is null or artifact_price_max >= 0),
   experience_label text not null default 'Drop-in demo',
   distance text not null default '',
   walk_from_palace integer not null default 0 check (walk_from_palace >= 0),
@@ -91,6 +142,9 @@ create table if not exists public.spots (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.spots add column if not exists artifact_price_min integer;
+alter table public.spots add column if not exists artifact_price_max integer;
 
 alter table public.spots enable row level security;
 
@@ -153,6 +207,7 @@ create policy "Travelers and studio owners can view bookings"
   on public.bookings for select
   using (
     auth.uid() = traveler_user_id
+    or public.is_admin()
     or exists (
       select 1 from public.spots
       where spots.id = bookings.spot_id
@@ -224,12 +279,73 @@ begin
 end;
 $$;
 
--- Enable Realtime broadcasts idempotently so studio toggles and new tags update live
+-- 6. Customer reviews & shop ratings
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  spot_id uuid not null references public.spots(id) on delete cascade,
+  traveler_user_id uuid not null references auth.users(id) on delete cascade,
+  traveler_name text not null default 'Traveler',
+  rating integer not null check (rating between 1 and 5),
+  comment text not null default '',
+  created_at timestamptz not null default now()
+);
+
+alter table public.reviews enable row level security;
+
+drop policy if exists "Anyone can view reviews" on public.reviews;
+create policy "Anyone can view reviews"
+  on public.reviews for select
+  using (true);
+
+drop policy if exists "Travelers can create reviews" on public.reviews;
+create policy "Travelers can create reviews"
+  on public.reviews for insert
+  with check (auth.uid() = traveler_user_id);
+
+drop policy if exists "Travelers can update own reviews" on public.reviews;
+create policy "Travelers can update own reviews"
+  on public.reviews for update
+  using (auth.uid() = traveler_user_id or public.is_admin());
+
+drop policy if exists "Travelers or admins can delete reviews" on public.reviews;
+create policy "Travelers or admins can delete reviews"
+  on public.reviews for delete
+  using (auth.uid() = traveler_user_id or public.is_admin());
+
+-- Admin RPC to approve/reject artisan applications safely
+create or replace function public.admin_review_artisan(
+  target_user_id uuid,
+  new_status text,
+  reason text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Admin access required';
+  end if;
+  if new_status not in ('approved', 'rejected', 'pending') then
+    raise exception 'Invalid approval status';
+  end if;
+  update public.profiles
+  set
+    approval_status = new_status,
+    rejection_reason = case when new_status = 'rejected' then reason else null end,
+    approved_at = case when new_status = 'approved' then now() else approved_at end,
+    updated_at = now()
+  where id = target_user_id and portal = 'artisan';
+end;
+$$;
+
+-- Enable Realtime broadcasts idempotently so studio toggles, reviews, and new tags update live
 do $$
 declare
   tbl text;
 begin
-  foreach tbl in array array['spots', 'bookings', 'craft_passports']
+  foreach tbl in array array['spots', 'bookings', 'craft_passports', 'reviews', 'profiles']
   loop
     if not exists (
       select 1

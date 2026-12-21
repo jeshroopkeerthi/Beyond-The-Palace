@@ -15,15 +15,17 @@ export function TravelerPortal() {
     <div className="paper-texture min-h-screen bg-background">
       <PortalHeader portal="traveler" />
       <main className="pb-32 pt-0">
-        {activeTab === 'trail' ? (
-          <TrailView />
-        ) : activeTab === 'passes' ? (
-          <PassesView />
-        ) : activeTab === 'navigate' ? (
-          <NavigateView />
-        ) : (
-          <DiscoverView />
-        )}
+        <div key={activeTab} className="tab-enter">
+          {activeTab === 'trail' ? (
+            <TrailView />
+          ) : activeTab === 'passes' ? (
+            <PassesView />
+          ) : activeTab === 'navigate' ? (
+            <NavigateView />
+          ) : (
+            <DiscoverView />
+          )}
+        </div>
       </main>
       <footer className="mx-auto -mt-20 max-w-md px-6 pb-32 pt-8 text-center lg:max-w-2xl">
         <p className="font-display text-sm italic text-primary">

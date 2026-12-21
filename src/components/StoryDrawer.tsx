@@ -1,4 +1,5 @@
-import { BadgeCheck, Check, Clock3, MapPin, Navigation, Plus } from 'lucide-react';
+import { BadgeCheck, Check, Clock3, LoaderCircle, MapPin, Navigation, Plus, Star } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
 import { useAppState } from '../context/AppStateContext';
 import { formatINR, formatStatus } from '../lib/format';
 import { BookingFlow } from './BookingFlow';
@@ -7,11 +8,34 @@ import { SheetModal } from './SheetModal';
 import { VoiceNotePlayer } from './VoiceNotePlayer';
 
 export function StoryDrawer() {
-  const { spots, storySpotId, closeStory, trailIds, toggleTrailStop } = useAppState();
+  const { spots, storySpotId, closeStory, trailIds, toggleTrailStop, reviews, addReview, getSpotRating } =
+    useAppState();
+  const [ratingInput, setRatingInput] = useState(5);
+  const [commentInput, setCommentInput] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewError, setReviewError] = useState('');
+
   const spot = spots.find((s) => s.id === storySpotId);
   if (!spot) return null;
 
   const inTrail = trailIds.includes(spot.id);
+  const spotReviews = reviews.filter((r) => r.spotId === spot.id);
+  const ratingSummary = getSpotRating(spot.id);
+
+  const handleReviewSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmittingReview(true);
+    setReviewError('');
+    try {
+      await addReview(spot.id, ratingInput, commentInput);
+      setCommentInput('');
+      setRatingInput(5);
+    } catch (err) {
+      setReviewError(err instanceof Error ? err.message : 'Could not save review.');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   return (
     <SheetModal title={spot.shortName} onClose={closeStory}>
@@ -110,6 +134,11 @@ export function StoryDrawer() {
             <p className="numeric mt-1 text-lg font-extrabold">
               {spot.price === 0 ? 'Free' : formatINR(spot.price)}
             </p>
+            {spot.artifactPriceMin !== undefined && spot.artifactPriceMax !== undefined && (
+              <p className="numeric mt-0.5 text-[10px] text-heritage">
+                Shop artifacts: {formatINR(spot.artifactPriceMin)} – {formatINR(spot.artifactPriceMax)}
+              </p>
+            )}
           </div>
           <div className="text-right">
             <p className="text-[10px] text-primary-foreground/70">Duration</p>
@@ -120,6 +149,88 @@ export function StoryDrawer() {
         </div>
 
         <BookingFlow key={`${spot.id}-${spot.status}`} spot={spot} />
+
+        <section className="rounded-3xl border border-border bg-card p-4 shadow-paper">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="section-kicker text-primary">Customer reviews</p>
+              <h3 className="mt-0.5 font-display text-xl font-semibold">Rate this shop</h3>
+            </div>
+            <div className="numeric flex items-center gap-1.5 rounded-full bg-ochre-soft px-3 py-1.5 text-xs font-extrabold text-primary">
+              <Star className="size-3.5 fill-heritage text-heritage" />
+              {ratingSummary.count > 0
+                ? `${ratingSummary.average} (${ratingSummary.count})`
+                : 'No ratings yet'}
+            </div>
+          </div>
+
+          <form onSubmit={handleReviewSubmit} className="mt-4 space-y-3">
+            <div>
+              <p className="text-[11px] font-bold">Your rating</p>
+              <div className="mt-1.5 flex gap-1.5" role="group" aria-label="Star rating">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    aria-label={`Rate ${star} out of 5 stars`}
+                    onClick={() => setRatingInput(star)}
+                    className="pressable flex size-10 items-center justify-center rounded-xl border border-border bg-background"
+                  >
+                    <Star
+                      className={`size-5 ${
+                        star <= ratingInput
+                          ? 'fill-heritage text-heritage'
+                          : 'text-muted-foreground/40'
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <textarea
+              rows={2}
+              value={commentInput}
+              onChange={(e) => setCommentInput(e.target.value)}
+              placeholder="Share your experience after visiting this shop…"
+              className="w-full rounded-xl border border-input bg-background p-3 text-xs font-medium"
+            />
+
+            {reviewError && (
+              <p role="alert" className="text-[10px] font-semibold text-destructive">
+                {reviewError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submittingReview}
+              className="pressable flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary text-xs font-bold text-primary-foreground disabled:opacity-60"
+            >
+              {submittingReview && <LoaderCircle className="size-4 animate-spin" />}
+              Submit review
+            </button>
+          </form>
+
+          {spotReviews.length > 0 && (
+            <div className="mt-4 space-y-2.5 border-t border-border/70 pt-4">
+              {spotReviews.slice(0, 6).map((rev) => (
+                <div key={rev.id} className="rounded-2xl bg-background p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold">{rev.travelerName}</p>
+                    <span className="numeric text-[10px] font-extrabold text-heritage">
+                      {'★'.repeat(rev.rating)}
+                      {'☆'.repeat(5 - rev.rating)}
+                    </span>
+                  </div>
+                  {rev.comment && (
+                    <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{rev.comment}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </SheetModal>
   );

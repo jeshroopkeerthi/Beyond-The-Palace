@@ -1,4 +1,6 @@
-export type Portal = 'traveler' | 'artisan';
+export type Portal = 'traveler' | 'artisan' | 'admin';
+
+export type ArtisanApprovalStatus = 'pending' | 'approved' | 'rejected';
 
 export type CraftKind =
   | 'ganjifa'
@@ -10,7 +12,7 @@ export type CraftKind =
 
 export type SpotStatus = 'open' | 'later' | 'closed';
 export type SpotCategory = 'craft' | 'food' | 'heritage';
-export type SpotFilter = 'all' | 'open' | 'gi' | 'short' | 'eats';
+export type SpotFilter = 'all' | 'top_rated' | 'open' | 'gi' | 'short' | 'eats';
 export type TravelerTab = 'discover' | 'trail' | 'navigate' | 'passes';
 
 export interface LatLng {
@@ -34,6 +36,8 @@ export interface Spot {
   opensAt?: string;
   duration: number;
   price: number;
+  artifactPriceMin?: number;
+  artifactPriceMax?: number;
   experienceLabel: string;
   distance: string;
   walkFromPalace: number;
@@ -61,6 +65,8 @@ export interface NewSpotInput {
   certificationId?: string;
   duration: number;
   price: number;
+  artifactPriceMin: number;
+  artifactPriceMax: number;
   experienceLabel: string;
   address: string;
   lat: number;
@@ -70,6 +76,29 @@ export interface NewSpotInput {
   materials: string[];
   slots: string[];
   upiId: string;
+}
+
+export interface Review {
+  id: string;
+  spotId: string;
+  travelerUserId: string;
+  travelerName: string;
+  rating: number;
+  comment: string;
+  createdAt?: string;
+}
+
+export interface ArtisanProfile {
+  id: string;
+  email: string;
+  displayName: string;
+  portal: Portal;
+  approvalStatus: ArtisanApprovalStatus;
+  licenseFileName?: string;
+  licenseDataUrl?: string;
+  rejectionReason?: string;
+  createdAt?: string;
+  approvedAt?: string;
 }
 
 export interface CraftPassport {
@@ -121,4 +150,8 @@ export interface AuthUser {
   email: string;
   displayName: string;
   portal: Portal;
+  approvalStatus?: ArtisanApprovalStatus;
+  licenseFileName?: string;
+  licenseDataUrl?: string;
+  rejectionReason?: string;
 }

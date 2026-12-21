@@ -3,14 +3,21 @@ import { toast } from 'sonner';
 import {
   mapBookingRow,
   mapCraftRow,
+  mapReviewRow,
   mapSpotRow,
   type DbBookingRow,
   type DbCraftRow,
+  type DbReviewRow,
   type DbSpotRow,
 } from '../lib/mappers';
 import { supabase } from '../lib/supabase';
-import type { Booking, CraftPassport, NewSpotInput, Spot, TravelerTab } from '../types';
+import type { Booking, CraftPassport, NewSpotInput, Review, Spot, TravelerTab } from '../types';
 import { useAuth } from './AuthContext';
+
+interface SpotRatingSummary {
+  average: number;
+  count: number;
+}
 
 interface AppStateValue {
   activeTab: TravelerTab;
@@ -21,6 +28,7 @@ interface AppStateValue {
   trailIds: string[];
   bookings: Booking[];
   crafts: CraftPassport[];
+  reviews: Review[];
   dataLoading: boolean;
   dataError: string | null;
   refreshData: () => Promise<void>;
@@ -30,14 +38,18 @@ interface AppStateValue {
   closeStory: () => void;
   setScannerOpen: (open: boolean) => void;
   toggleStudio: (spotId: string) => Promise<void>;
+  updateSpotPriceRange: (spotId: string, minPrice: number, maxPrice: number) => Promise<void>;
   createSpot: (input: NewSpotInput) => Promise<Spot>;
   toggleTrailStop: (spotId: string) => Promise<void>;
+  loadTrailPreset: (spotIds: string[], label: string) => Promise<void>;
   showQuietTrail: () => Promise<void>;
   createBooking: (
     input: Omit<Booking, 'id' | 'platformFee' | 'passCode' | 'guestName' | 'travelerUserId'>,
   ) => Promise<Booking>;
   generateCraft: (spot: Spot, itemName: string, hours: number) => Promise<CraftPassport>;
   tipCraft: (craftId: string) => Promise<void>;
+  addReview: (spotId: string, rating: number, comment: string) => Promise<Review>;
+  getSpotRating: (spotId: string) => SpotRatingSummary;
 }
 
 const AppStateContext = createContext<AppStateValue | null>(null);
@@ -58,6 +70,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [trailIds, setTrailIds] = useState<string[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [crafts, setCrafts] = useState<CraftPassport[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [dataLoading, setDataLoading] = useState<boolean>(false);
   const [dataError, setDataError] = useState<string | null>(null);
 
@@ -67,6 +80,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setTrailIds([]);
       setBookings([]);
       setCrafts([]);
+      setReviews([]);
       setSelectedSpotId('');
       setDataError(null);
       return;
@@ -75,10 +89,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setDataLoading(true);
     setDataError(null);
     try {
-      const [spotsRes, craftsRes, bookingsRes, trailRes] = await Promise.all([
+      const [spotsRes, craftsRes, bookingsRes, reviewsRes, trailRes] = await Promise.all([
         supabase.from('spots').select('*').order('created_at', { ascending: true }),
         supabase.from('craft_passports').select('*').order('created_at', { ascending: false }),
         supabase.from('bookings').select('*').order('created_at', { ascending: false }),
+        supabase.from('reviews').select('*').order('created_at', { ascending: false }),
         user.portal === 'traveler'
           ? supabase
               .from('trail_items')
@@ -100,6 +115,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       );
       setCrafts((craftsRes.data as DbCraftRow[]).map(mapCraftRow));
       setBookings((bookingsRes.data as DbBookingRow[]).map(mapBookingRow));
+      if (!reviewsRes.error && reviewsRes.data) {
+        setReviews((reviewsRes.data as DbReviewRow[]).map(mapReviewRow));
+      } else {
+        setReviews([]);
+      }
       setTrailIds((trailRes.data ?? []).map((t) => t.spot_id));
     } catch (err) {
       setDataError(err instanceof Error ? err.message : 'Unable to load data from Supabase.');
@@ -125,6 +145,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         refreshData();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'craft_passports' }, () => {
+        refreshData();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reviews' }, () => {
         refreshData();
       })
       .subscribe();
@@ -160,6 +183,39 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [spots],
   );
 
+  const updateSpotPriceRange = useCallback(
+    async (spotId: string, minPrice: number, maxPrice: number) => {
+      if (!supabase) return;
+      if (maxPrice < minPrice) {
+        throw new Error('Maximum artifact price must be greater than or equal to minimum price.');
+      }
+      const { error } = await supabase
+        .from('spots')
+        .update({
+          artifact_price_min: minPrice,
+          artifact_price_max: maxPrice,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', spotId);
+
+      if (error) {
+        toast.error('Could not update artifact price range', { description: error.message });
+        throw error;
+      }
+      setSpots((prev) =>
+        prev.map((s) =>
+          s.id === spotId
+            ? { ...s, artifactPriceMin: minPrice, artifactPriceMax: maxPrice }
+            : s,
+        ),
+      );
+      toast.success('Artifact price range updated', {
+        description: `Now showing ₹${minPrice.toLocaleString('en-IN')} – ₹${maxPrice.toLocaleString('en-IN')}.`,
+      });
+    },
+    [],
+  );
+
   const createSpot = useCallback(
     async (input: NewSpotInput): Promise<Spot> => {
       if (!supabase || !user) {
@@ -182,6 +238,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           status: 'open',
           duration: input.duration,
           price: input.price,
+          artifact_price_min: input.artifactPriceMin,
+          artifact_price_max: input.artifactPriceMax,
           experience_label: input.experienceLabel,
           distance: '',
           walk_from_palace: 0,
@@ -238,6 +296,31 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setTrailIds((prev) => [...prev, spotId]);
         toast.success('Added to your trail');
       }
+    },
+    [trailIds, user],
+  );
+
+  const loadTrailPreset = useCallback(
+    async (spotIds: string[], label: string) => {
+      if (!supabase || !user || spotIds.length === 0) return;
+      const toAdd = spotIds.filter((id) => !trailIds.includes(id));
+      if (toAdd.length > 0) {
+        const { error } = await supabase.from('trail_items').upsert(
+          toAdd.map((spotId) => ({ traveler_user_id: user.id, spot_id: spotId })),
+          { onConflict: 'traveler_user_id,spot_id' },
+        );
+        if (error) {
+          toast.error('Could not load trip preset', { description: error.message });
+          return;
+        }
+        setTrailIds((prev) => Array.from(new Set([...prev, ...toAdd])));
+      }
+      toast.success(`${label} loaded`, {
+        description:
+          toAdd.length > 0
+            ? `Added ${toAdd.length} heritage ${toAdd.length === 1 ? 'stop' : 'stops'} to your trail.`
+            : 'All matching stops are already in your trail.',
+      });
     },
     [trailIds, user],
   );
@@ -352,6 +435,55 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const addReview = useCallback(
+    async (spotId: string, rating: number, comment: string): Promise<Review> => {
+      if (!supabase || !user) {
+        throw new Error('Please sign in to submit a review.');
+      }
+      const clampedRating = Math.min(5, Math.max(1, Math.round(rating)));
+      const { data, error } = await supabase
+        .from('reviews')
+        .insert({
+          spot_id: spotId,
+          traveler_user_id: user.id,
+          traveler_name: user.displayName || 'Traveler',
+          rating: clampedRating,
+          comment: comment.trim(),
+        })
+        .select('*')
+        .single();
+
+      if (error) throw error;
+      const mapped = mapReviewRow(data as DbReviewRow);
+      setReviews((prev) => [mapped, ...prev]);
+      toast.success('Review submitted', {
+        description: 'Thank you for helping other travelers discover great shops.',
+      });
+      return mapped;
+    },
+    [user],
+  );
+
+  const ratingBySpot = useMemo(() => {
+    const acc = new Map<string, { sum: number; count: number }>();
+    for (const r of reviews) {
+      const current = acc.get(r.spotId) ?? { sum: 0, count: 0 };
+      current.sum += r.rating;
+      current.count += 1;
+      acc.set(r.spotId, current);
+    }
+    const result = new Map<string, SpotRatingSummary>();
+    for (const [spotId, { sum, count }] of acc.entries()) {
+      result.set(spotId, { average: Number((sum / count).toFixed(1)), count });
+    }
+    return result;
+  }, [reviews]);
+
+  const getSpotRating = useCallback(
+    (spotId: string): SpotRatingSummary => ratingBySpot.get(spotId) ?? { average: 0, count: 0 },
+    [ratingBySpot],
+  );
+
   const value = useMemo<AppStateValue>(
     () => ({
       activeTab,
@@ -362,6 +494,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       trailIds,
       bookings,
       crafts,
+      reviews,
       dataLoading,
       dataError,
       refreshData,
@@ -371,18 +504,26 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       },
       setSelectedSpotId,
       openStory: (id) => {
+        setScannerOpen(false);
         setSelectedSpotId(id);
         setStorySpotId(id);
       },
       closeStory: () => setStorySpotId(null),
-      setScannerOpen,
+      setScannerOpen: (open) => {
+        if (open) setStorySpotId(null);
+        setScannerOpen(open);
+      },
       toggleStudio,
+      updateSpotPriceRange,
       createSpot,
       toggleTrailStop,
+      loadTrailPreset,
       showQuietTrail,
       createBooking,
       generateCraft,
       tipCraft,
+      addReview,
+      getSpotRating,
     }),
     [
       activeTab,
@@ -393,16 +534,21 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       trailIds,
       bookings,
       crafts,
+      reviews,
       dataLoading,
       dataError,
       refreshData,
       toggleStudio,
+      updateSpotPriceRange,
       createSpot,
       toggleTrailStop,
+      loadTrailPreset,
       showQuietTrail,
       createBooking,
       generateCraft,
       tipCraft,
+      addReview,
+      getSpotRating,
     ],
   );
 

@@ -1,29 +1,56 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import type { AuthUser, Portal } from '../types';
+import type { ArtisanApprovalStatus, AuthUser, Portal } from '../types';
+
+interface SignUpLicenseInput {
+  licenseFileName?: string;
+  licenseDataUrl?: string;
+}
 
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   isConfigured: boolean;
   signIn: (email: string, password: string, portal: Portal) => Promise<void>;
-  signUp: (displayName: string, email: string, password: string, portal: Portal) => Promise<string | null>;
+  signUp: (
+    displayName: string,
+    email: string,
+    password: string,
+    portal: Portal,
+    license?: SignUpLicenseInput,
+  ) => Promise<string | null>;
   signInWithGoogle: (portal: Portal) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
+  refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-async function resolveProfile(userId: string, email: string, meta: Record<string, unknown>, fallbackPortal?: Portal): Promise<AuthUser> {
+async function resolveProfile(
+  userId: string,
+  email: string,
+  meta: Record<string, unknown>,
+  fallbackPortal?: Portal,
+): Promise<AuthUser> {
   if (supabase) {
     const { data } = await supabase
       .from('profiles')
-      .select('display_name, portal, email')
+      .select('display_name, portal, email, approval_status, license_file_name, license_data_url, rejection_reason')
       .eq('id', userId)
       .maybeSingle();
 
-    if (data && (data.portal === 'traveler' || data.portal === 'artisan')) {
+    if (
+      data &&
+      (data.portal === 'traveler' || data.portal === 'artisan' || data.portal === 'admin')
+    ) {
+      const approvalStatus: ArtisanApprovalStatus =
+        data.portal === 'artisan'
+          ? data.approval_status === 'approved' || data.approval_status === 'rejected'
+            ? data.approval_status
+            : 'pending'
+          : 'approved';
+
       return {
         id: userId,
         email: data.email || email,
@@ -33,11 +60,29 @@ async function resolveProfile(userId: string, email: string, meta: Record<string
           email.split('@')[0] ||
           'Member',
         portal: data.portal,
+        approvalStatus,
+        licenseFileName:
+          data.license_file_name ||
+          (typeof meta.license_file_name === 'string' ? meta.license_file_name : undefined),
+        licenseDataUrl:
+          data.license_data_url ||
+          (typeof meta.license_data_url === 'string' ? meta.license_data_url : undefined),
+        rejectionReason: data.rejection_reason ?? undefined,
       };
     }
   }
 
-  const metaPortal = meta.portal === 'artisan' || meta.portal === 'traveler' ? meta.portal : fallbackPortal ?? 'traveler';
+  const metaPortal: Portal =
+    meta.portal === 'artisan' || meta.portal === 'traveler' || meta.portal === 'admin'
+      ? meta.portal
+      : (fallbackPortal ?? 'traveler');
+  const metaApproval: ArtisanApprovalStatus =
+    metaPortal === 'artisan'
+      ? meta.approval_status === 'approved' || meta.approval_status === 'rejected'
+        ? meta.approval_status
+        : 'pending'
+      : 'approved';
+
   return {
     id: userId,
     email,
@@ -47,6 +92,10 @@ async function resolveProfile(userId: string, email: string, meta: Record<string
       email.split('@')[0] ||
       'Member',
     portal: metaPortal,
+    approvalStatus: metaApproval,
+    licenseFileName:
+      typeof meta.license_file_name === 'string' ? meta.license_file_name : undefined,
+    licenseDataUrl: typeof meta.license_data_url === 'string' ? meta.license_data_url : undefined,
   };
 }
 
@@ -127,40 +176,96 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (profile.portal !== portal) {
       await supabase.auth.signOut();
-      throw new Error('This account belongs to the other portal. Please use its own sign-in screen.');
+      throw new Error(
+        portal === 'admin'
+          ? 'This account does not have admin access.'
+          : 'This account belongs to another portal. Please use its own sign-in screen.',
+      );
     }
     setUser(profile);
   }, []);
 
-  const signUp = useCallback(async (displayName: string, email: string, password: string, portal: Portal) => {
-    if (!supabase) {
-      throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.');
-    }
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        emailRedirectTo: window.location.origin,
-        data: {
-          portal,
-          display_name: displayName.trim(),
+  const signUp = useCallback(
+    async (
+      displayName: string,
+      email: string,
+      password: string,
+      portal: Portal,
+      license?: SignUpLicenseInput,
+    ) => {
+      if (!supabase) {
+        throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.');
+      }
+      if (portal === 'admin') {
+        throw new Error('Admin accounts cannot be created from the public site.');
+      }
+      if (portal === 'artisan' && (!license?.licenseFileName || !license?.licenseDataUrl)) {
+        throw new Error('Please upload a copy of your artisan license to apply.');
+      }
+
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: {
+            portal,
+            display_name: displayName.trim(),
+            ...(portal === 'artisan'
+              ? {
+                  approval_status: 'pending',
+                  license_file_name: license?.licenseFileName ?? '',
+                  license_data_url: license?.licenseDataUrl ?? '',
+                }
+              : {}),
+          },
         },
-      },
-    });
-    if (error) throw error;
-    if (!data.session) {
-      return 'Check your email to confirm your account, then return here to sign in.';
-    }
-    if (data.user) {
-      const profile = await resolveProfile(
-        data.user.id,
-        data.user.email ?? email.trim(),
-        (data.user.user_metadata ?? {}) as Record<string, unknown>,
-        portal,
-      );
-      setUser(profile);
-    }
-    return null;
+      });
+      if (error) throw error;
+      if (!data.session) {
+        return portal === 'artisan'
+          ? 'Application submitted! Confirm your email, then wait for our admin team to verify your artisan license before your account opens.'
+          : 'Check your email to confirm your account, then return here to sign in.';
+      }
+      if (data.user) {
+        if (portal === 'artisan' && license?.licenseFileName && license?.licenseDataUrl) {
+          await supabase
+            .from('profiles')
+            .update({
+              approval_status: 'pending',
+              license_file_name: license.licenseFileName,
+              license_data_url: license.licenseDataUrl,
+            })
+            .eq('id', data.user.id);
+        }
+        const profile = await resolveProfile(
+          data.user.id,
+          data.user.email ?? email.trim(),
+          (data.user.user_metadata ?? {}) as Record<string, unknown>,
+          portal,
+        );
+        setUser(profile);
+        if (portal === 'artisan') {
+          return 'Application submitted! Your artisan license is now awaiting admin approval.';
+        }
+      }
+      return null;
+    },
+    [],
+  );
+
+  const refreshProfile = useCallback(async () => {
+    if (!supabase) return;
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    const resolved = await resolveProfile(
+      session.user.id,
+      session.user.email ?? '',
+      (session.user.user_metadata ?? {}) as Record<string, unknown>,
+    );
+    setUser(resolved);
   }, []);
 
   const signInWithGoogle = useCallback(async (portal: Portal) => {
@@ -175,7 +280,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         queryParams: { prompt: 'select_account' },
       },
     });
-    if (error) throw error;
+    if (error) {
+      if (error.message.toLowerCase().includes('provider is not enabled')) {
+        throw new Error(
+          'Google Sign-In is not enabled yet in Supabase. Turn on Google under Authentication → Providers → Google with your Google OAuth Client ID and Secret.',
+        );
+      }
+      throw error;
+    }
   }, []);
 
   const resetPassword = useCallback(async (email: string) => {
@@ -204,9 +316,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signUp,
       signInWithGoogle,
       resetPassword,
+      refreshProfile,
       signOut,
     }),
-    [user, loading, signIn, signUp, signInWithGoogle, resetPassword, signOut],
+    [user, loading, signIn, signUp, signInWithGoogle, resetPassword, refreshProfile, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

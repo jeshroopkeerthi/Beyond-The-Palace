@@ -1,4 +1,15 @@
-import type { Booking, CraftKind, CraftPassport, Spot, SpotCategory, SpotStatus } from '../types';
+import type {
+  ArtisanApprovalStatus,
+  ArtisanProfile,
+  Booking,
+  CraftKind,
+  CraftPassport,
+  Portal,
+  Review,
+  Spot,
+  SpotCategory,
+  SpotStatus,
+} from '../types';
 
 export interface DbSpotRow {
   id: string;
@@ -16,6 +27,8 @@ export interface DbSpotRow {
   opens_at: string | null;
   duration: number;
   price: number;
+  artifact_price_min?: number | null;
+  artifact_price_max?: number | null;
   experience_label: string;
   distance: string;
   walk_from_palace: number;
@@ -30,6 +43,29 @@ export interface DbSpotRow {
   hours: number;
   slots: string[] | null;
   upi_id: string;
+}
+
+export interface DbReviewRow {
+  id: string;
+  spot_id: string;
+  traveler_user_id: string;
+  traveler_name: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+}
+
+export interface DbProfileRow {
+  id: string;
+  email: string;
+  display_name: string;
+  portal: string;
+  approval_status?: string | null;
+  license_file_name?: string | null;
+  license_data_url?: string | null;
+  rejection_reason?: string | null;
+  created_at?: string;
+  approved_at?: string | null;
 }
 
 export interface DbBookingRow {
@@ -76,6 +112,8 @@ export function mapSpotRow(row: DbSpotRow): Spot {
     opensAt: row.opens_at ?? undefined,
     duration: row.duration,
     price: row.price,
+    artifactPriceMin: row.artifact_price_min ?? undefined,
+    artifactPriceMax: row.artifact_price_max ?? undefined,
     experienceLabel: row.experience_label,
     distance: row.distance || 'Nearby',
     walkFromPalace: row.walk_from_palace ?? 0,
@@ -120,5 +158,34 @@ export function mapCraftRow(row: DbCraftRow): CraftPassport {
     hours: row.hours,
     tipped: Boolean(row.tipped),
     createdAt: row.created_at,
+  };
+}
+
+export function mapReviewRow(row: DbReviewRow): Review {
+  return {
+    id: row.id,
+    spotId: row.spot_id,
+    travelerUserId: row.traveler_user_id,
+    travelerName: row.traveler_name || 'Traveler',
+    rating: Number(row.rating),
+    comment: row.comment || '',
+    createdAt: row.created_at,
+  };
+}
+
+export function mapProfileRow(row: DbProfileRow): ArtisanProfile {
+  return {
+    id: row.id,
+    email: row.email || '',
+    displayName: row.display_name || row.email?.split('@')[0] || 'Member',
+    portal: (row.portal === 'artisan' || row.portal === 'admin' ? row.portal : 'traveler') as Portal,
+    approvalStatus: (row.approval_status === 'approved' || row.approval_status === 'rejected'
+      ? row.approval_status
+      : 'pending') as ArtisanApprovalStatus,
+    licenseFileName: row.license_file_name ?? undefined,
+    licenseDataUrl: row.license_data_url ?? undefined,
+    rejectionReason: row.rejection_reason ?? undefined,
+    createdAt: row.created_at,
+    approvedAt: row.approved_at ?? undefined,
   };
 }

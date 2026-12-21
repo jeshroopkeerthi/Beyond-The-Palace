@@ -4,12 +4,15 @@ import {
   Compass,
   Eye,
   EyeOff,
+  FileCheck2,
   LoaderCircle,
   LockKeyhole,
   Mail,
+  ShieldAlert,
   Store,
+  Upload,
 } from 'lucide-react';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type ChangeEvent, type FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import type { Portal } from '../types';
@@ -45,11 +48,14 @@ export function AuthPage({ portal }: { portal: Portal }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [licenseFileName, setLicenseFileName] = useState('');
+  const [licenseDataUrl, setLicenseDataUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
 
   const isTraveler = portal === 'traveler';
+  const isArtisan = portal === 'artisan';
   const targetHome = isTraveler ? '/traveler' : '/artisan';
 
   useEffect(() => {
@@ -58,6 +64,32 @@ export function AuthPage({ portal }: { portal: Portal }) {
     }
   }, [user, portal, navigate, targetHome]);
 
+  const handleLicenseChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    setError('');
+    if (!file) {
+      setLicenseFileName('');
+      setLicenseDataUrl('');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError('License file must be under 2 MB (JPG, PNG, or PDF).');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setLicenseFileName(file.name);
+        setLicenseDataUrl(reader.result);
+      }
+    };
+    reader.onerror = () => {
+      setError('Could not read the selected file. Please try another copy.');
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -65,7 +97,16 @@ export function AuthPage({ portal }: { portal: Portal }) {
     setStatus('');
     try {
       if (isSignUp) {
-        const message = await signUp(displayName, email, password, portal);
+        if (isArtisan && (!licenseFileName || !licenseDataUrl)) {
+          throw new Error('Please upload a copy of your artisan license to apply.');
+        }
+        const message = await signUp(
+          displayName,
+          email,
+          password,
+          portal,
+          isArtisan ? { licenseFileName, licenseDataUrl } : undefined,
+        );
         if (message) {
           setStatus(message);
           return;
@@ -197,9 +238,11 @@ export function AuthPage({ portal }: { portal: Portal }) {
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             {isSignUp && (
-              <label className="block text-xs font-bold">
+              <label htmlFor={`${portal}-display-name`} className="block text-xs font-bold">
                 Display name
                 <input
+                  id={`${portal}-display-name`}
+                  name="displayName"
                   required
                   minLength={2}
                   maxLength={80}
@@ -211,11 +254,13 @@ export function AuthPage({ portal }: { portal: Portal }) {
               </label>
             )}
 
-            <label className="block text-xs font-bold">
+            <label htmlFor={`${portal}-email`} className="block text-xs font-bold">
               Email address
               <div className="relative mt-2">
                 <Mail className="absolute left-3 top-3.5 size-4 text-muted-foreground" />
                 <input
+                  id={`${portal}-email`}
+                  name="email"
                   required
                   type="email"
                   value={email}
@@ -226,11 +271,13 @@ export function AuthPage({ portal }: { portal: Portal }) {
               </div>
             </label>
 
-            <label className="block text-xs font-bold">
+            <label htmlFor={`${portal}-password`} className="block text-xs font-bold">
               Password
               <div className="relative mt-2">
                 <LockKeyhole className="absolute left-3 top-3.5 size-4 text-muted-foreground" />
                 <input
+                  id={`${portal}-password`}
+                  name="password"
                   required
                   type={showPassword ? 'text' : 'password'}
                   minLength={8}
@@ -249,6 +296,60 @@ export function AuthPage({ portal }: { portal: Portal }) {
                 </button>
               </div>
             </label>
+
+            {isSignUp && isArtisan && (
+              <div className="space-y-2 rounded-2xl border border-heritage/40 bg-ochre-soft/60 p-3.5">
+                <div className="flex items-start gap-2">
+                  <ShieldAlert className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <div>
+                    <p className="text-[11px] font-bold text-primary">
+                      Artisan license required for verification
+                    </p>
+                    <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
+                      Upload a copy of your artisan license or GI craft card (JPG, PNG, or PDF,
+                      max 2 MB). Your account cannot be opened until our admin approves it.
+                    </p>
+                  </div>
+                </div>
+
+                <label
+                  htmlFor="artisan-license-upload"
+                  className={`pressable flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-2 text-center text-[11px] font-bold ${
+                    licenseFileName
+                      ? 'border-live bg-emerald-soft text-live'
+                      : 'border-primary/40 bg-background text-primary'
+                  }`}
+                >
+                  {licenseFileName ? (
+                    <>
+                      <FileCheck2 className="size-4 shrink-0" />
+                      <span className="truncate">{licenseFileName}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="size-4 shrink-0" />
+                      <span>Upload artisan license copy *</span>
+                    </>
+                  )}
+                  <input
+                    id="artisan-license-upload"
+                    type="file"
+                    accept="image/*,.pdf"
+                    required
+                    onChange={handleLicenseChange}
+                    className="sr-only"
+                  />
+                </label>
+
+                {licenseDataUrl && licenseDataUrl.startsWith('data:image/') && (
+                  <img
+                    src={licenseDataUrl}
+                    alt="Uploaded artisan license preview"
+                    className="max-h-32 w-full rounded-xl border border-border object-contain bg-background"
+                  />
+                )}
+              </div>
+            )}
 
             {error && (
               <p

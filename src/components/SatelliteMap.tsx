@@ -119,6 +119,7 @@ export function SatelliteMap({
   showTrafficControl = false,
   defaultTrafficOn = false,
   showSpotLegend = false,
+  hasStartedMoving = false,
   heightClassName = 'h-[430px] sm:h-[500px]',
 }: {
   spots: Spot[];
@@ -131,6 +132,7 @@ export function SatelliteMap({
   showTrafficControl?: boolean;
   defaultTrafficOn?: boolean;
   showSpotLegend?: boolean;
+  hasStartedMoving?: boolean;
   heightClassName?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -223,7 +225,9 @@ export function SatelliteMap({
     ).addTo(map);
   }, [trailSpots]);
 
-  // Traffic congestion overlay
+  // Traffic congestion overlay — strictly hidden until traveler starts moving
+  const trafficVisible = hasStartedMoving && showTraffic;
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -231,7 +235,7 @@ export function SatelliteMap({
     trafficLinesRef.current.forEach((l) => l.remove());
     trafficLinesRef.current = [];
 
-    if (!showTraffic) return;
+    if (!trafficVisible) return;
 
     trafficLinesRef.current = MYSURU_TRAFFIC_SEGMENTS.map((seg) =>
       L.polyline(seg.points, {
@@ -253,7 +257,7 @@ export function SatelliteMap({
         )
         .addTo(map),
     );
-  }, [showTraffic]);
+  }, [trafficVisible]);
 
   // Destination / spot round dot pins
   useEffect(() => {
@@ -377,7 +381,7 @@ export function SatelliteMap({
           {layerMode === 'satellite' ? 'Satellite on' : 'Street view'}
         </button>
 
-        {showTrafficControl && (
+        {showTrafficControl && hasStartedMoving && (
           <button
             type="button"
             onClick={() => setShowTraffic((v) => !v)}
@@ -430,22 +434,24 @@ export function SatelliteMap({
           <div className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold text-muted-foreground">
             <Clock3 className="size-3 text-live" />
             {travelMode === 'driving'
-              ? `${
-                  route.trafficLevel === 'heavy'
-                    ? 'Heavy'
-                    : route.trafficLevel === 'moderate'
-                      ? 'Moderate'
-                      : 'Light'
-                } traffic (est.)`
+              ? hasStartedMoving
+                ? `${
+                    route.trafficLevel === 'heavy'
+                      ? 'Heavy'
+                      : route.trafficLevel === 'moderate'
+                        ? 'Moderate'
+                        : 'Light'
+                  } traffic (est.)`
+                : 'Traffic shows once you start moving'
               : 'Walking route'}
           </div>
         </div>
       )}
 
       {/* Bottom-left legend overlay */}
-      {(showTraffic || showSpotLegend) && (
+      {(trafficVisible || showSpotLegend) && (
         <div className="absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-3 rounded-full border border-border bg-popover/95 px-3 py-1.5 text-[9px] font-semibold text-muted-foreground shadow-paper backdrop-blur">
-          {showTraffic && (
+          {trafficVisible && (
             <>
               <span className="flex items-center gap-1">
                 <span className="size-2 rounded-full bg-[#22c55e]" /> Clear

@@ -9,6 +9,7 @@ import {
   MapPin,
   QrCode,
   ShieldCheck,
+  Star,
   Users,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -18,7 +19,7 @@ import { useAppState } from '../context/AppStateContext';
 import { formatINR } from '../lib/format';
 
 export function PassesView() {
-  const { bookings, spots, setActiveTab } = useAppState();
+  const { bookings, spots, setActiveTab, openStory } = useAppState();
   const [expandedId, setExpandedId] = useState<string | null>(bookings[0]?.id ?? null);
 
   return (
@@ -110,6 +111,14 @@ export function PassesView() {
                   >
                     <QrCode className="size-4" />
                     {isOpen ? 'Hide location & entry QR' : 'Show location & entry QR'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openStory(spot.id)}
+                    className="pressable mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full border border-heritage/40 bg-ochre-soft/60 text-xs font-bold text-primary"
+                  >
+                    <Star className="size-3.5 fill-heritage text-heritage" /> Rate &amp; review this shop
                   </button>
 
                   {isOpen && (

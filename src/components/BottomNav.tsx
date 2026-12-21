@@ -43,7 +43,7 @@ function NavButton({
 }
 
 export function BottomNav({ portal }: { portal: Portal }) {
-  const { activeTab, setActiveTab, setScannerOpen } = useAppState();
+  const { activeTab, setActiveTab, scannerOpen, setScannerOpen } = useAppState();
 
   const scrollToSection = (id: string) =>
     window.requestAnimationFrame(() =>
@@ -86,10 +86,14 @@ export function BottomNav({ portal }: { portal: Portal }) {
     );
   }
 
+  if (scannerOpen) {
+    return null;
+  }
+
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md px-3 pb-3">
       <nav
-        className="pointer-events-auto relative grid grid-cols-5 rounded-[22px] border border-border bg-popover/95 px-2 py-1.5 shadow-lifted backdrop-blur-lg"
+        className="pointer-events-auto relative grid grid-cols-5 items-end rounded-[22px] border border-border bg-popover/95 px-1.5 py-1.5 shadow-lifted backdrop-blur-lg"
         aria-label="Traveler portal navigation"
       >
         <NavButton
@@ -104,16 +108,16 @@ export function BottomNav({ portal }: { portal: Portal }) {
           onClick={() => setActiveTab('trail')}
           icon={<Map className="size-5" />}
         />
-        <div className="relative flex items-end justify-center">
+        <div className="relative flex flex-col items-center justify-end pb-1">
           <button
             type="button"
             onClick={() => setScannerOpen(true)}
-            className="pressable absolute -top-9 left-1/2 flex size-16 -translate-x-1/2 items-center justify-center rounded-full border-4 border-background bg-primary text-primary-foreground shadow-lifted"
+            className="pressable -mt-7 mb-1 flex size-14 items-center justify-center rounded-full border-4 border-background bg-primary text-primary-foreground shadow-lifted"
             aria-label="Scan Craft QR"
           >
-            <QrCode className="size-7" />
+            <QrCode className="size-6" />
           </button>
-          <span className="pb-1 text-[9px] font-bold text-primary">Scan QR</span>
+          <span className="text-[9px] font-bold leading-none text-primary">Scan QR</span>
         </div>
         <NavButton
           label="Navigate"

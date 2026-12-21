@@ -1,25 +1,29 @@
-import { BadgeCheck, Check, ChevronRight, Clock3, MapPin, Plus } from 'lucide-react';
+import { BadgeCheck, Check, ChevronRight, Clock3, MapPin, Plus, Star } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { formatINR, formatStatus } from '../lib/format';
 import type { Spot } from '../types';
 import { CraftArt } from './CraftArt';
 
 export function SpotCard({ spot }: { spot: Spot }) {
-  const { selectedSpotId, setSelectedSpotId, openStory, trailIds, toggleTrailStop } =
+  const { selectedSpotId, setSelectedSpotId, openStory, trailIds, toggleTrailStop, getSpotRating } =
     useAppState();
   const isSelected = spot.id === selectedSpotId;
   const inTrail = trailIds.includes(spot.id);
+  const rating = getSpotRating(spot.id);
 
   return (
     <article
       data-spot-card={spot.id}
       onClick={() => setSelectedSpotId(spot.id)}
-      className={`w-[84vw] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-3xl border bg-card transition-all duration-300 sm:w-[330px] ${
+      className={`card-interactive group w-[84vw] max-w-[340px] shrink-0 snap-center cursor-pointer overflow-hidden rounded-3xl border bg-card sm:w-[330px] ${
         isSelected ? 'border-primary shadow-lifted' : 'border-border shadow-paper'
       }`}
     >
-      <div className="relative">
-        <CraftArt kind={spot.art} className="h-36 w-full" />
+      <div className="relative overflow-hidden">
+        <CraftArt
+          kind={spot.art}
+          className="h-36 w-full transition-transform duration-500 group-hover:scale-[1.05]"
+        />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <span
             className={`flex min-h-7 items-center gap-1.5 rounded-full border border-background/40 px-2.5 text-[10px] font-bold shadow-paper ${
@@ -61,8 +65,8 @@ export function SpotCard({ spot }: { spot: Spot }) {
           aria-label={inTrail ? `Remove ${spot.shortName} from trail` : `Add ${spot.shortName} to trail`}
           className={`pressable absolute bottom-3 right-3 flex size-11 items-center justify-center rounded-full border shadow-paper ${
             inTrail
-              ? 'border-live bg-live text-live-foreground'
-              : 'border-border bg-background text-primary'
+              ? 'stamp-pop border-live bg-live text-live-foreground'
+              : 'border-border bg-background text-primary hover:scale-105'
           }`}
         >
           {inTrail ? <Check className="size-4" /> : <Plus className="size-5" />}
@@ -70,11 +74,17 @@ export function SpotCard({ spot }: { spot: Spot }) {
       </div>
 
       <div className="p-4">
-        <div className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
-          <MapPin className="size-3 text-primary" aria-hidden="true" />
-          {spot.neighborhood}
-          <span aria-hidden="true">·</span>
-          <span className="numeric">{spot.distance}</span>
+        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-1 truncate">
+            <MapPin className="size-3 shrink-0 text-primary" aria-hidden="true" />
+            <span className="truncate">{spot.neighborhood}</span>
+            <span aria-hidden="true">·</span>
+            <span className="numeric shrink-0">{spot.distance}</span>
+          </div>
+          <span className="numeric flex shrink-0 items-center gap-1 rounded-full bg-ochre-soft px-2 py-0.5 text-[10px] font-extrabold text-primary">
+            <Star className="size-3 fill-heritage text-heritage" />
+            {rating.count > 0 ? `${rating.average} (${rating.count})` : 'New'}
+          </span>
         </div>
 
         <h3 className="mt-2 min-h-[50px] font-display text-[21px] font-semibold leading-6 tracking-[-0.015em]">
@@ -83,6 +93,12 @@ export function SpotCard({ spot }: { spot: Spot }) {
         <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-muted-foreground">
           {spot.story}
         </p>
+
+        {spot.artifactPriceMin !== undefined && spot.artifactPriceMax !== undefined && (
+          <p className="numeric mt-2 text-[10px] font-bold text-live">
+            Artifacts: {formatINR(spot.artifactPriceMin)} – {formatINR(spot.artifactPriceMax)}
+          </p>
+        )}
 
         <div className="mt-4 flex items-end justify-between gap-3 border-t border-border/70 pt-3">
           <div>

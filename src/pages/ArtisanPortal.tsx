@@ -23,7 +23,15 @@ import type { CraftKind, CraftPassport, SpotCategory } from '../types';
 
 export function ArtisanPortal() {
   const { user } = useAuth();
-  const { spots, bookings, toggleStudio, createSpot, generateCraft, dataLoading } = useAppState();
+  const {
+    spots,
+    bookings,
+    toggleStudio,
+    updateSpotPriceRange,
+    createSpot,
+    generateCraft,
+    dataLoading,
+  } = useAppState();
   const studio = spots.find((s) => s.artisanUserId === user?.id) ?? null;
 
   // Studio setup form state (shown when artisan hasn't created a studio in Supabase yet)
@@ -34,6 +42,11 @@ export function ArtisanPortal() {
   const [category, setCategory] = useState<SpotCategory>('craft');
   const [art, setArt] = useState<CraftKind>('ganjifa');
   const [price, setPrice] = useState('350');
+  const [artifactPriceMin, setArtifactPriceMin] = useState('500');
+  const [artifactPriceMax, setArtifactPriceMax] = useState('5000');
+  const [editPriceMin, setEditPriceMin] = useState('');
+  const [editPriceMax, setEditPriceMax] = useState('');
+  const [savingPriceRange, setSavingPriceRange] = useState(false);
   const [duration, setDuration] = useState('45');
   const [upiId, setUpiId] = useState('');
   const [certId, setCertId] = useState('');
@@ -62,6 +75,11 @@ export function ArtisanPortal() {
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
         throw new Error('Enter valid latitude and longitude coordinates.');
       }
+      const minArtifact = Math.max(0, Number(artifactPriceMin) || 0);
+      const maxArtifact = Math.max(0, Number(artifactPriceMax) || 0);
+      if (maxArtifact < minArtifact) {
+        throw new Error('Maximum artifact price must be greater than or equal to minimum price.');
+      }
       await createSpot({
         name: studioName.trim(),
         shortName: shortName.trim() || studioName.trim(),
@@ -74,6 +92,8 @@ export function ArtisanPortal() {
         certificationId: certId.trim() || undefined,
         duration: Math.max(15, Number(duration) || 45),
         price: Math.max(0, Number(price) || 0),
+        artifactPriceMin: minArtifact,
+        artifactPriceMax: maxArtifact,
         experienceLabel: category === 'food' ? 'Tasting walk' : 'Drop-in demo',
         address: address.trim(),
         lat,
@@ -283,6 +303,40 @@ export function ArtisanPortal() {
                   </label>
                 </div>
 
+                <div className="rounded-2xl border border-heritage/30 bg-ochre-soft/50 p-3">
+                  <p className="text-[11px] font-bold text-primary">
+                    Artifacts price range in your shop *
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    Let travelers know the typical price range of handmade artifacts sold in your
+                    shop.
+                  </p>
+                  <div className="mt-2.5 grid grid-cols-2 gap-3">
+                    <label className="numeric block text-[10px] font-bold">
+                      Minimum price (₹)
+                      <input
+                        type="number"
+                        min="0"
+                        required
+                        value={artifactPriceMin}
+                        onChange={(e) => setArtifactPriceMin(e.target.value)}
+                        className="mt-1 min-h-10 w-full rounded-xl border border-input bg-background px-3 text-xs font-bold"
+                      />
+                    </label>
+                    <label className="numeric block text-[10px] font-bold">
+                      Maximum price (₹)
+                      <input
+                        type="number"
+                        min="0"
+                        required
+                        value={artifactPriceMax}
+                        onChange={(e) => setArtifactPriceMax(e.target.value)}
+                        className="mt-1 min-h-10 w-full rounded-xl border border-input bg-background px-3 text-xs font-bold"
+                      />
+                    </label>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-2 gap-3">
                   <label className="numeric block text-[11px] font-bold">
                     Latitude
@@ -447,6 +501,73 @@ export function ArtisanPortal() {
                   </p>
                 </div>
               </div>
+
+              <section className="mt-5 rounded-3xl border border-border bg-card p-4 shadow-paper">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="section-kicker text-primary">Shop pricing</p>
+                    <h2 className="mt-0.5 font-display text-lg font-semibold">
+                      Artifacts price range
+                    </h2>
+                  </div>
+                  {studio.artifactPriceMin !== undefined &&
+                    studio.artifactPriceMax !== undefined && (
+                      <span className="numeric rounded-full bg-ochre-soft px-3 py-1 text-[11px] font-extrabold text-primary">
+                        {formatINR(studio.artifactPriceMin)} – {formatINR(studio.artifactPriceMax)}
+                      </span>
+                    )}
+                </div>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const minVal =
+                      editPriceMin !== '' ? Number(editPriceMin) : (studio.artifactPriceMin ?? 0);
+                    const maxVal =
+                      editPriceMax !== '' ? Number(editPriceMax) : (studio.artifactPriceMax ?? 0);
+                    setSavingPriceRange(true);
+                    try {
+                      await updateSpotPriceRange(studio.id, minVal, maxVal);
+                      setEditPriceMin('');
+                      setEditPriceMax('');
+                    } catch {
+                      // Handled via toast
+                    } finally {
+                      setSavingPriceRange(false);
+                    }
+                  }}
+                  className="mt-3 grid grid-cols-[1fr_1fr_auto] items-end gap-2"
+                >
+                  <label className="numeric block text-[10px] font-bold">
+                    Min (₹)
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder={String(studio.artifactPriceMin ?? 500)}
+                      value={editPriceMin}
+                      onChange={(e) => setEditPriceMin(e.target.value)}
+                      className="mt-1 min-h-10 w-full rounded-xl border border-input bg-background px-2.5 text-xs font-bold"
+                    />
+                  </label>
+                  <label className="numeric block text-[10px] font-bold">
+                    Max (₹)
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder={String(studio.artifactPriceMax ?? 5000)}
+                      value={editPriceMax}
+                      onChange={(e) => setEditPriceMax(e.target.value)}
+                      className="mt-1 min-h-10 w-full rounded-xl border border-input bg-background px-2.5 text-xs font-bold"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={savingPriceRange}
+                    className="pressable min-h-10 rounded-xl bg-primary px-3 text-[11px] font-bold text-primary-foreground disabled:opacity-60"
+                  >
+                    {savingPriceRange ? 'Saving…' : 'Save'}
+                  </button>
+                </form>
+              </section>
 
               <section id="walkins" className="mt-6 scroll-mt-28">
                 <div className="flex items-end justify-between">

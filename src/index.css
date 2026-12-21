@@ -217,7 +217,7 @@
   }
   50% {
     opacity: 1;
-    transform: translateY(190px);
+    transform: translateY(124px);
   }
 }
 
@@ -250,6 +250,40 @@
   }
 }
 
+@keyframes tab-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stamp-pop {
+  0% {
+    transform: scale(0.85);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--confetti-x, 24px), 170px, 0) rotate(520deg);
+  }
+}
+
 .pulse-live {
   animation: 2.2s ease-out infinite pulse-live;
 }
@@ -269,6 +303,36 @@
 
 .fade-enter {
   animation: 0.24s ease-out both fade-enter;
+}
+
+.tab-enter {
+  animation: 0.28s cubic-bezier(0.22, 1, 0.36, 1) both tab-enter;
+}
+
+.stamp-pop {
+  animation: 0.32s cubic-bezier(0.22, 1, 0.36, 1) both stamp-pop;
+}
+
+.card-interactive {
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease,
+    border-color 0.24s ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lifted-value);
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: confetti-fall 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 
 [data-sonner-toast] {

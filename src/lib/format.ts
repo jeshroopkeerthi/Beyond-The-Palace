@@ -23,6 +23,7 @@ export function filterSpots(spots: Spot[], filter: SpotFilter): Spot[] {
       return spots.filter((s) => s.duration <= 120);
     case 'eats':
       return spots.filter((s) => s.category === 'food');
+    case 'top_rated':
     case 'all':
     default:
       return spots;
