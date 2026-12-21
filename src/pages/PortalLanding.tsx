@@ -17,27 +17,27 @@ export function PortalLanding() {
       {showSplash && <SplashIntro onDone={handleSplashDone} />}
 
       <div className="grid min-h-screen w-full lg:grid-cols-[1.05fr_0.95fr]">
-        {/* Left cover panel matching screenshot contrast */}
-        <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#EDE9DE] via-[#9D988E] to-[#5E5B55] px-7 py-8 text-white sm:px-12 sm:py-12">
+        {/* Left cover panel — royal rosewood reddish-brown */}
+        <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#66222A] via-[#4D181F] to-[#2E0F13] px-7 py-8 text-white sm:px-12 sm:py-12">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full border border-white/15"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-[#C9982E]/15 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-[#D9A73A]/20 blur-3xl"
           />
 
           <div className="relative z-10 flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0F1115] backdrop-blur-sm">
-              <MapPin className="size-3.5 text-[#0F1115]" /> Mysuru, India
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFFAF1] backdrop-blur-sm">
+              <MapPin className="size-3.5 text-[#F0C259]" /> Mysuru, India
             </span>
             <button
               type="button"
               onClick={() => setWelcomeOpen(true)}
-              className="pressable inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/25 px-3.5 text-[11px] font-bold text-[#0F1115] backdrop-blur-sm transition-colors duration-200 hover:bg-white/40"
+              className="pressable inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/15 px-3.5 text-[11px] font-bold text-[#FFFAF1] backdrop-blur-sm transition-colors duration-200 hover:bg-white/25"
             >
-              <HelpCircle className="size-3.5" /> How it works
+              <HelpCircle className="size-3.5 text-[#F0C259]" /> How it works
             </button>
           </div>
 
