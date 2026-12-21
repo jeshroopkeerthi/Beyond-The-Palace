@@ -6,11 +6,11 @@ export function SplashIntro({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const exitTimer = window.setTimeout(() => {
       setExiting(true);
-    }, 1500);
+    }, 2400);
 
     const doneTimer = window.setTimeout(() => {
       onDone();
-    }, 2000);
+    }, 3000);
 
     return () => {
       window.clearTimeout(exitTimer);

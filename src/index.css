@@ -407,7 +407,7 @@
 
 .splash-progress {
   transform-origin: left center;
-  animation: splash-progress 1.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: splash-progress 2.4s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 .splash-glow {
