@@ -7,7 +7,7 @@ export function PortalHeader({ portal }: { portal: Portal }) {
   const profilePath = portal === 'traveler' ? '/traveler/profile' : '/artisan/profile';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/88 backdrop-blur-lg">
       <div className="mx-auto flex min-h-[82px] w-full max-w-md items-center justify-between gap-3 px-4 py-3 lg:max-w-5xl">
         <Link to={homePath} className="min-w-0" aria-label={`${portal} portal home`}>
           <div className="font-display text-[29px] font-bold leading-[0.9] tracking-[-0.035em] text-primary">

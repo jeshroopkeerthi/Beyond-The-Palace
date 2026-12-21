@@ -112,9 +112,9 @@ function PortalGuard({ portal, children }: { portal: Portal; children: ReactNode
 
 export function App() {
   return (
-    <AuthProvider>
-      <AppStateProvider>
-        <BrowserRouter>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppStateProvider>
           <Routes>
             <Route path="/" element={<PortalLanding />} />
             <Route path="/auth" element={<PortalLanding />} />
@@ -165,8 +165,8 @@ export function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
           <Toaster position="top-center" closeButton />
-        </BrowserRouter>
-      </AppStateProvider>
-    </AuthProvider>
+        </AppStateProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

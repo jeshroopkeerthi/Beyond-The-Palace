@@ -44,37 +44,37 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.875rem;
-  --background: oklch(97.457% 0.00904 78.28);
-  --foreground: oklch(21.612% 0.00613 56.04);
-  --card: oklch(93.481% 0.01877 75.32);
-  --card-foreground: oklch(21.612% 0.00613 56.04);
-  --popover: oklch(97.457% 0.00904 78.28);
-  --popover-foreground: oklch(21.612% 0.00613 56.04);
-  --primary: oklch(33.158% 0.09211 17.18);
-  --primary-foreground: oklch(97.457% 0.00904 78.28);
-  --secondary: oklch(93.481% 0.01877 75.32);
-  --secondary-foreground: oklch(33.158% 0.09211 17.18);
-  --muted: oklch(93.481% 0.01877 75.32);
-  --muted-foreground: oklch(44.442% 0.0096 73.64);
-  --accent: oklch(70.021% 0.14106 65.62);
-  --accent-foreground: oklch(21.612% 0.00613 56.04);
-  --destructive: oklch(48% 0.16 25);
-  --destructive-foreground: oklch(97.457% 0.00904 78.28);
-  --border: oklch(87.867% 0.02821 76.19);
-  --input: oklch(87.867% 0.02821 76.19);
-  --ring: oklch(70.021% 0.14106 65.62);
-  --live: oklch(42.118% 0.06804 163.59);
-  --live-foreground: oklch(97.457% 0.00904 78.28);
-  --heritage: oklch(70.021% 0.14106 65.62);
-  --heritage-foreground: oklch(21.612% 0.00613 56.04);
-  --surface: oklch(93.481% 0.01877 75.32);
-  --surface-foreground: oklch(21.612% 0.00613 56.04);
-  --rosewood-soft: oklch(33.158% 0.09211 17.18 / 0.09);
-  --emerald-soft: oklch(42.118% 0.06804 163.59 / 0.1);
-  --ochre-soft: oklch(70.021% 0.14106 65.62 / 0.14);
-  --shadow-paper-value: 0 12px 34px -20px oklch(33.158% 0.09211 17.18 / 0.32);
-  --shadow-lifted-value: 0 22px 60px -20px oklch(21.612% 0.00613 56.04 / 0.35);
+  --radius: 1rem;
+  --background: #fffaf1;
+  --foreground: #0f1115;
+  --card: #f6f3ec;
+  --card-foreground: #0f1115;
+  --popover: #fffcf7;
+  --popover-foreground: #0f1115;
+  --primary: #0f1115;
+  --primary-foreground: #fffaf1;
+  --secondary: #f1f4f8;
+  --secondary-foreground: #0f1115;
+  --muted: #f1f4f8;
+  --muted-foreground: #5c6370;
+  --accent: #c9982e;
+  --accent-foreground: #0f1115;
+  --destructive: #9f2525;
+  --destructive-foreground: #fffaf1;
+  --border: #e4dfd4;
+  --input: #e2e7ee;
+  --ring: #c9982e;
+  --live: #1e5b45;
+  --live-foreground: #fffaf1;
+  --heritage: #c9982e;
+  --heritage-foreground: #0f1115;
+  --surface: #f1f4f8;
+  --surface-foreground: #0f1115;
+  --rosewood-soft: rgba(15, 17, 21, 0.06);
+  --emerald-soft: rgba(30, 91, 69, 0.09);
+  --ochre-soft: rgba(201, 152, 46, 0.14);
+  --shadow-paper-value: 0 10px 28px -18px rgba(15, 17, 21, 0.18), 0 2px 6px -2px rgba(15, 17, 21, 0.05);
+  --shadow-lifted-value: 0 22px 58px -20px rgba(15, 17, 21, 0.24), 0 6px 16px -6px rgba(15, 17, 21, 0.08);
 }
 
 .dark {
@@ -333,6 +333,85 @@
   border-radius: 2px;
   pointer-events: none;
   animation: confetti-fall 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+/* Opening Splash Intro — Beyond The Palace */
+@keyframes splash-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes splash-line {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.2;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes splash-drift {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes splash-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes splash-pulse-glow {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.06);
+  }
+}
+
+.splash-rise-fast {
+  animation: splash-rise 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.splash-rise-slow {
+  animation: splash-rise 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.splash-line-draw {
+  transform-origin: center;
+  animation: splash-line 1s cubic-bezier(0.4, 0, 0.2, 1) 0.45s both;
+}
+
+.splash-drift {
+  animation: splash-drift 2.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.splash-progress {
+  transform-origin: left center;
+  animation: splash-progress 1.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.splash-glow {
+  animation: splash-pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 [data-sonner-toast] {

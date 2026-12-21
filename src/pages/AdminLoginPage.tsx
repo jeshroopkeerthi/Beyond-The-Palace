@@ -33,82 +33,96 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="paper-texture flex min-h-screen items-center justify-center bg-background px-4 py-8">
-      <main className="w-full max-w-md overflow-hidden rounded-[30px] border border-border bg-card shadow-lifted">
-        <div className="bg-foreground px-6 py-7 text-background">
-          <div className="flex items-center gap-3">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-background/10">
-              <ShieldCheck className="size-6 text-heritage" />
-            </span>
-            <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-heritage">
-                Internal Console
-              </p>
-              <h1 className="mt-1 font-display text-3xl font-semibold">Admin access</h1>
-            </div>
-          </div>
-          <p className="mt-4 text-xs leading-5 text-background/70">
-            Authorized administrators only. Review artisan licenses, approve studio accounts, and
-            monitor app activity.
+    <div className="grid min-h-screen w-full bg-[#FFFAF1] lg:grid-cols-[1.05fr_0.95fr]">
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#EDE9DE] via-[#9D988E] to-[#4A4742] px-7 py-8 text-white sm:px-12 sm:py-12">
+        <div className="relative z-10">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#F0C259]">
+            <ShieldCheck className="size-3.5" /> Internal Operations
+          </span>
+        </div>
+        <div className="relative z-10 mt-14 lg:mt-0">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[#D9A73A]">
+            Beyond The Palace
+          </p>
+          <h1 className="mt-3 font-display text-[46px] font-medium leading-[0.98] tracking-[-0.03em] text-white sm:text-[60px]">
+            Admin
+            <br />
+            Command
+          </h1>
+          <p className="mt-4 max-w-md text-sm leading-6 text-white/90">
+            Verify artisan licenses, approve studio accounts, monitor artifact pricing, and review
+            platform activity in real time.
           </p>
         </div>
+        <p className="relative z-10 mt-10 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/65">
+          Authorized personnel only
+        </p>
+      </aside>
 
-        <div className="p-6">
+      <main className="flex items-center justify-center bg-[#FFFAF1] px-6 py-10 sm:px-12">
+        <div className="w-full max-w-sm">
+          <div className="mb-8">
+            <p className="font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-[#0F1115]">
+              Beyond <span className="text-[#C9982E]">The Palace</span>
+            </p>
+            <h2 className="mt-5 font-display text-[26px] font-medium text-[#0F1115]">
+              Admin Sign In
+            </h2>
+            <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#5C6370]">
+              Access Operations Console
+            </p>
+          </div>
+
           {!isConfigured && (
-            <div className="mb-5 flex gap-2.5 rounded-2xl border border-heritage/40 bg-ochre-soft p-3.5 text-[11px] leading-5">
-              <AlertCircle className="mt-0.5 size-4 shrink-0 text-primary" />
-              <p className="text-muted-foreground">
-                Supabase is not connected yet. Configure <code className="rounded bg-background px-1">.env</code>{' '}
-                and run <code className="rounded bg-background px-1">supabase/schema.sql</code>.
+            <div className="mb-5 flex gap-2.5 rounded-2xl border border-[#C9982E]/40 bg-[#C9982E]/10 p-3.5 text-[11px]">
+              <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#C9982E]" />
+              <p className="text-[#5C6370]">
+                Configure Supabase keys in <code className="rounded bg-white px-1">.env</code> first.
               </p>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <label htmlFor="admin-email" className="block text-xs font-bold">
-              Admin email
-              <div className="relative mt-2">
-                <Mail className="absolute left-3 top-3.5 size-4 text-muted-foreground" />
-                <input
-                  id="admin-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
-                  className="min-h-12 w-full rounded-xl border border-input bg-background pl-10 pr-3 text-sm font-medium"
-                />
-              </div>
-            </label>
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-5 top-4 size-4 text-[#6B7280]" />
+              <input
+                id="admin-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Admin Email Address"
+                autoComplete="email"
+                className="min-h-13 w-full rounded-full border border-[#E2E7EE] bg-[#F1F4F8] pl-12 pr-5 text-sm font-medium text-[#0F1115] placeholder:text-[#6B7280] focus:border-[#C9982E] focus:bg-white focus:outline-none"
+              />
+            </div>
 
-            <label htmlFor="admin-password" className="block text-xs font-bold">
-              Password
-              <div className="relative mt-2">
-                <LockKeyhole className="absolute left-3 top-3.5 size-4 text-muted-foreground" />
-                <input
-                  id="admin-password"
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  className="min-h-12 w-full rounded-xl border border-input bg-background pl-10 pr-12 text-sm font-medium"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-1 top-0.5 flex size-11 items-center justify-center text-muted-foreground"
-                >
-                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
-              </div>
-            </label>
+            <div className="relative">
+              <LockKeyhole className="pointer-events-none absolute left-5 top-4 size-4 text-[#6B7280]" />
+              <input
+                id="admin-password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                autoComplete="current-password"
+                className="min-h-13 w-full rounded-full border border-[#E2E7EE] bg-[#F1F4F8] pl-12 pr-12 text-sm font-medium text-[#0F1115] placeholder:text-[#6B7280] focus:border-[#C9982E] focus:bg-white focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2 top-1 flex size-11 items-center justify-center text-[#6B7280] hover:text-[#0F1115]"
+              >
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
 
             {error && (
               <p
                 role="alert"
-                className="rounded-xl bg-destructive/10 p-3 text-[11px] font-semibold leading-5 text-destructive"
+                className="rounded-2xl bg-[#9F2525]/10 p-3 text-[11px] font-semibold text-[#9F2525]"
               >
                 {error}
               </p>
@@ -117,18 +131,12 @@ export function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading || !isConfigured}
-              className="pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground text-xs font-bold text-background disabled:opacity-60"
+              className="pressable mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#050505] text-[12px] font-extrabold uppercase tracking-[0.2em] text-white shadow-lifted transition-colors duration-200 hover:bg-[#1E2026] disabled:opacity-60"
             >
               {loading && <LoaderCircle className="size-4 animate-spin" />}
-              Sign in to Admin Portal
+              Enter Console
             </button>
           </form>
-
-          <p className="mt-5 text-center text-[10px] leading-5 text-muted-foreground">
-            Admin accounts are assigned directly in Supabase by setting{' '}
-            <code className="rounded bg-background px-1">portal = &apos;admin&apos;</code> in{' '}
-            <code className="rounded bg-background px-1">public.profiles</code>.
-          </p>
         </div>
       </main>
     </div>

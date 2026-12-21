@@ -3,7 +3,10 @@ import { Car, Clock3, Crosshair, Footprints, Layers, TrafficCone } from 'lucide-
 import { useEffect, useRef, useState } from 'react';
 import { PALACE_COORDS } from '../data/seed';
 import { formatDistance } from '../lib/format';
+import { haversineMeters } from '../lib/routing';
 import type { LatLng, Spot, TravelMode, WalkingRoute } from '../types';
+
+const ARTISAN_RADIUS_METERS = 2000;
 
 interface TrafficSegment {
   name: string;
@@ -140,6 +143,7 @@ export function SatelliteMap({
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const labelLayerRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef<L.CircleMarker[]>([]);
+  const radiusCircleRef = useRef<L.Circle | null>(null);
   const trailLineRef = useRef<L.Polyline | null>(null);
   const trafficLinesRef = useRef<L.Polyline[]>([]);
   const userMarkerRef = useRef<L.Marker | null>(null);
@@ -259,33 +263,53 @@ export function SatelliteMap({
     );
   }, [trafficVisible]);
 
-  // Destination / spot round dot pins
+  // Destination / spot round dot pins + 2 km reddish artisan shop radius
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
+    const anchor = userLocation ?? PALACE_COORDS;
+    if (radiusCircleRef.current) {
+      radiusCircleRef.current.remove();
+    }
+    radiusCircleRef.current = L.circle([anchor.lat, anchor.lng], {
+      radius: ARTISAN_RADIUS_METERS,
+      color: '#C83E3B',
+      weight: 1.5,
+      dashArray: '6 6',
+      fillColor: '#DC2626',
+      fillOpacity: 0.07,
+      interactive: false,
+    }).addTo(map);
+
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = spots.map((spot) => {
       const isSelected = spot.id === selectedSpotId;
+      const distMeters = haversineMeters(anchor, spot.geo);
+      const isNearbyArtisan = spot.category === 'craft' && distMeters <= ARTISAN_RADIUS_METERS;
       const color = isSelected
-        ? '#D98A2B'
-        : spot.status === 'open' && spot.category === 'craft'
-          ? '#245943'
-          : spot.status === 'closed'
-            ? '#78716c'
-            : '#D98A2B';
+        ? '#C9982E'
+        : isNearbyArtisan
+          ? '#DC2626'
+          : spot.status === 'open' && spot.category === 'craft'
+            ? '#1E5B45'
+            : spot.status === 'closed'
+              ? '#78716c'
+              : '#C9982E';
 
       const etaText =
         isSelected && route
           ? ` · ${Math.max(1, Math.round(route.durationSeconds / 60))} min (${formatDistance(route.distanceMeters)})`
-          : '';
+          : isNearbyArtisan
+            ? ` · Artisan (${formatDistance(distMeters)})`
+            : '';
 
       const marker = L.circleMarker([spot.geo.lat, spot.geo.lng], {
-        radius: isSelected ? 11 : 8,
+        radius: isSelected ? 11 : isNearbyArtisan ? 9.5 : 8,
         fillColor: color,
         fillOpacity: 1,
-        color: '#FAF6F0',
-        weight: 3,
+        color: isNearbyArtisan ? '#FEE2E2' : '#FAF6F0',
+        weight: isNearbyArtisan ? 3.5 : 3,
       })
         .bindTooltip(`${spot.shortName}${etaText}`, {
           direction: 'top',
@@ -296,7 +320,7 @@ export function SatelliteMap({
         .addTo(map);
       return marker;
     });
-  }, [spots, selectedSpotId, onSelectSpot, route]);
+  }, [spots, selectedSpotId, onSelectSpot, route, userLocation]);
 
   // User live location as a crisp triangle pin
   useEffect(() => {
@@ -466,8 +490,8 @@ export function SatelliteMap({
           )}
           {showSpotLegend && (
             <>
-              <span className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-live" /> Open studio
+              <span className="flex items-center gap-1.5 text-[#B91C1C]">
+                <span className="size-2.5 rounded-full bg-[#DC2626] ring-2 ring-[#FEE2E2]" /> Artisan ≤ 2 km
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="size-2 rounded-full bg-heritage" /> Heritage &amp; eats

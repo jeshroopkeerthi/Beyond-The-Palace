@@ -1,4 +1,5 @@
-import { BadgeCheck, Check, Clock3, LoaderCircle, MapPin, Navigation, Plus, Star } from 'lucide-react';
+import { BadgeCheck, Check, Clock3, ExternalLink, LoaderCircle, MapPin, Navigation, Plus, QrCode, Star } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { type FormEvent, useState } from 'react';
 import { useAppState } from '../context/AppStateContext';
 import { formatINR, formatStatus } from '../lib/format';
@@ -101,11 +102,36 @@ export function StoryDrawer() {
         <VoiceNotePlayer spot={spot} />
 
         <div className="rounded-2xl border border-border bg-background p-4">
-          <p className="section-kicker">Last-mile, made clear</p>
-          <p className="mt-2 text-xs font-semibold leading-5">{spot.address}</p>
-          <div className="mt-3 flex items-center gap-2 text-[11px] font-bold text-live">
-            <Navigation className="size-3.5" /> {spot.walkFromPalace} min walk from Palace ·
-            e-auto ~₹30–₹50
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="section-kicker flex items-center gap-1.5">
+                <QrCode className="size-3.5 text-primary" /> Location QR &amp; last mile
+              </p>
+              <p className="mt-2 text-xs font-semibold leading-5">{spot.address}</p>
+              <div className="mt-2.5 flex items-center gap-2 text-[11px] font-bold text-live">
+                <Navigation className="size-3.5" /> {spot.walkFromPalace} min walk from Palace ·
+                e-auto ~₹30–₹50
+              </div>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${spot.geo.lat},${spot.geo.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pressable mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-[10px] font-bold text-primary"
+              >
+                <ExternalLink className="size-3" /> Open exact pin in Maps
+              </a>
+            </div>
+            <div className="shrink-0 rounded-xl border border-border bg-white p-2 text-center shadow-sm">
+              <QRCodeSVG
+                value={`https://www.google.com/maps/search/?api=1&query=${spot.geo.lat},${spot.geo.lng}`}
+                size={84}
+                fgColor="#0F1115"
+                bgColor="#FFFFFF"
+              />
+              <p className="numeric mt-1 text-[8px] font-bold text-muted-foreground">
+                {spot.geo.lat.toFixed(4)}, {spot.geo.lng.toFixed(4)}
+              </p>
+            </div>
           </div>
         </div>
 

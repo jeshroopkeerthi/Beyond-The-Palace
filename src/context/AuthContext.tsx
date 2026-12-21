@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { useLocation } from 'react-router-dom';
+import { getActivePortalFromPath, getSupabaseForPortal, isSupabaseConfigured } from '../lib/supabase';
 import type { ArtisanApprovalStatus, AuthUser, Portal } from '../types';
 
 interface SignUpLicenseInput {
@@ -28,48 +29,47 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 async function resolveProfile(
+  portalClient: NonNullable<ReturnType<typeof getSupabaseForPortal>>,
   userId: string,
   email: string,
   meta: Record<string, unknown>,
   fallbackPortal?: Portal,
 ): Promise<AuthUser> {
-  if (supabase) {
-    const { data } = await supabase
-      .from('profiles')
-      .select('display_name, portal, email, approval_status, license_file_name, license_data_url, rejection_reason')
-      .eq('id', userId)
-      .maybeSingle();
+  const { data } = await portalClient
+    .from('profiles')
+    .select('display_name, portal, email, approval_status, license_file_name, license_data_url, rejection_reason')
+    .eq('id', userId)
+    .maybeSingle();
 
-    if (
-      data &&
-      (data.portal === 'traveler' || data.portal === 'artisan' || data.portal === 'admin')
-    ) {
-      const approvalStatus: ArtisanApprovalStatus =
-        data.portal === 'artisan'
-          ? data.approval_status === 'approved' || data.approval_status === 'rejected'
-            ? data.approval_status
-            : 'pending'
-          : 'approved';
+  if (
+    data &&
+    (data.portal === 'traveler' || data.portal === 'artisan' || data.portal === 'admin')
+  ) {
+    const approvalStatus: ArtisanApprovalStatus =
+      data.portal === 'artisan'
+        ? data.approval_status === 'approved' || data.approval_status === 'rejected'
+          ? data.approval_status
+          : 'pending'
+        : 'approved';
 
-      return {
-        id: userId,
-        email: data.email || email,
-        displayName:
-          data.display_name ||
-          (typeof meta.display_name === 'string' ? meta.display_name : '') ||
-          email.split('@')[0] ||
-          'Member',
-        portal: data.portal,
-        approvalStatus,
-        licenseFileName:
-          data.license_file_name ||
-          (typeof meta.license_file_name === 'string' ? meta.license_file_name : undefined),
-        licenseDataUrl:
-          data.license_data_url ||
-          (typeof meta.license_data_url === 'string' ? meta.license_data_url : undefined),
-        rejectionReason: data.rejection_reason ?? undefined,
-      };
-    }
+    return {
+      id: userId,
+      email: data.email || email,
+      displayName:
+        data.display_name ||
+        (typeof meta.display_name === 'string' ? meta.display_name : '') ||
+        email.split('@')[0] ||
+        'Member',
+      portal: data.portal,
+      approvalStatus,
+      licenseFileName:
+        data.license_file_name ||
+        (typeof meta.license_file_name === 'string' ? meta.license_file_name : undefined),
+      licenseDataUrl:
+        data.license_data_url ||
+        (typeof meta.license_data_url === 'string' ? meta.license_data_url : undefined),
+      rejectionReason: data.rejection_reason ?? undefined,
+    };
   }
 
   const metaPortal: Portal =
@@ -100,6 +100,9 @@ async function resolveProfile(
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  const activePortal = getActivePortalFromPath(pathname);
+  const supabase = getSupabaseForPortal(activePortal);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
 
@@ -110,16 +113,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     let active = true;
+    setLoading(true);
 
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (!active) return;
       if (session?.user) {
-        const pendingPortal = sessionStorage.getItem('btp-portal') as Portal | null;
+        const pendingPortal = sessionStorage.getItem(`btp-portal-${activePortal}`) as Portal | null;
         const resolved = await resolveProfile(
+          supabase,
           session.user.id,
           session.user.email ?? '',
           (session.user.user_metadata ?? {}) as Record<string, unknown>,
-          pendingPortal === 'artisan' || pendingPortal === 'traveler' ? pendingPortal : undefined,
+          pendingPortal === 'artisan' || pendingPortal === 'traveler' || pendingPortal === 'admin'
+            ? pendingPortal
+            : activePortal,
         );
         if (active) setUser(resolved);
       } else {
@@ -133,16 +140,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (!active) return;
       if (session?.user) {
-        const pendingPortal = sessionStorage.getItem('btp-portal') as Portal | null;
+        const pendingPortal = sessionStorage.getItem(`btp-portal-${activePortal}`) as Portal | null;
         const resolved = await resolveProfile(
+          supabase,
           session.user.id,
           session.user.email ?? '',
           (session.user.user_metadata ?? {}) as Record<string, unknown>,
-          pendingPortal === 'artisan' || pendingPortal === 'traveler' ? pendingPortal : undefined,
+          pendingPortal === 'artisan' || pendingPortal === 'traveler' || pendingPortal === 'admin'
+            ? pendingPortal
+            : activePortal,
         );
         if (active) {
           setUser(resolved);
-          sessionStorage.removeItem('btp-portal');
+          sessionStorage.removeItem(`btp-portal-${activePortal}`);
         }
       } else {
         setUser(null);
@@ -154,13 +164,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       active = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [supabase, activePortal]);
 
   const signIn = useCallback(async (email: string, password: string, portal: Portal) => {
-    if (!supabase) {
+    const portalClient = getSupabaseForPortal(portal);
+    if (!portalClient) {
       throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.');
     }
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await portalClient.auth.signInWithPassword({
       email: email.trim(),
       password,
     });
@@ -168,6 +179,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!data.user) throw new Error('Sign in failed. Please try again.');
 
     const profile = await resolveProfile(
+      portalClient,
       data.user.id,
       data.user.email ?? email.trim(),
       (data.user.user_metadata ?? {}) as Record<string, unknown>,
@@ -175,7 +187,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
 
     if (profile.portal !== portal) {
-      await supabase.auth.signOut();
+      await portalClient.auth.signOut();
       throw new Error(
         portal === 'admin'
           ? 'This account does not have admin access.'
@@ -193,7 +205,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       portal: Portal,
       license?: SignUpLicenseInput,
     ) => {
-      if (!supabase) {
+      const portalClient = getSupabaseForPortal(portal);
+      if (!portalClient) {
         throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.');
       }
       if (portal === 'admin') {
@@ -203,7 +216,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error('Please upload a copy of your artisan license to apply.');
       }
 
-      const { data, error } = await supabase.auth.signUp({
+      const { data, error } = await portalClient.auth.signUp({
         email: email.trim(),
         password,
         options: {
@@ -229,7 +242,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       if (data.user) {
         if (portal === 'artisan' && license?.licenseFileName && license?.licenseDataUrl) {
-          await supabase
+          await portalClient
             .from('profiles')
             .update({
               approval_status: 'pending',
@@ -239,6 +252,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             .eq('id', data.user.id);
         }
         const profile = await resolveProfile(
+          portalClient,
           data.user.id,
           data.user.email ?? email.trim(),
           (data.user.user_metadata ?? {}) as Record<string, unknown>,
@@ -255,25 +269,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const refreshProfile = useCallback(async () => {
-    if (!supabase) return;
+    const portalClient = getSupabaseForPortal(activePortal);
+    if (!portalClient) return;
     const {
       data: { session },
-    } = await supabase.auth.getSession();
+    } = await portalClient.auth.getSession();
     if (!session?.user) return;
     const resolved = await resolveProfile(
+      portalClient,
       session.user.id,
       session.user.email ?? '',
       (session.user.user_metadata ?? {}) as Record<string, unknown>,
+      activePortal,
     );
     setUser(resolved);
-  }, []);
+  }, [activePortal]);
 
   const signInWithGoogle = useCallback(async (portal: Portal) => {
-    if (!supabase) {
+    const portalClient = getSupabaseForPortal(portal);
+    if (!portalClient) {
       throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.');
     }
-    sessionStorage.setItem('btp-portal', portal);
-    const { error } = await supabase.auth.signInWithOAuth({
+    sessionStorage.setItem(`btp-portal-${portal}`, portal);
+    const { error } = await portalClient.auth.signInWithOAuth({
       provider: 'google',
       options: {
         redirectTo: `${window.location.origin}/${portal}`,
@@ -291,21 +309,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const resetPassword = useCallback(async (email: string) => {
-    if (!supabase) {
+    const portalClient = getSupabaseForPortal(activePortal);
+    if (!portalClient) {
       throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.');
     }
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    const { error } = await portalClient.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     if (error) throw error;
-  }, []);
+  }, [activePortal]);
 
   const signOut = useCallback(async () => {
-    if (supabase) {
-      await supabase.auth.signOut();
+    const portalClient = getSupabaseForPortal(activePortal);
+    if (portalClient) {
+      await portalClient.auth.signOut();
     }
     setUser(null);
-  }, []);
+  }, [activePortal]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

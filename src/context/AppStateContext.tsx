@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   mapBookingRow,
@@ -10,7 +11,7 @@ import {
   type DbReviewRow,
   type DbSpotRow,
 } from '../lib/mappers';
-import { supabase } from '../lib/supabase';
+import { getActivePortalFromPath, getSupabaseForPortal } from '../lib/supabase';
 import type { Booking, CraftPassport, NewSpotInput, Review, Spot, TravelerTab } from '../types';
 import { useAuth } from './AuthContext';
 
@@ -62,6 +63,9 @@ function scrollToTopInstant() {
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  const activePortal = getActivePortalFromPath(pathname);
+  const supabase = getSupabaseForPortal(activePortal);
   const [activeTab, setActiveTabState] = useState<TravelerTab>('discover');
   const [spots, setSpots] = useState<Spot[]>([]);
   const [selectedSpotId, setSelectedSpotId] = useState<string>('');

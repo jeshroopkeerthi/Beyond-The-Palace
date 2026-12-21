@@ -18,19 +18,24 @@ import {
   Users,
   XCircle,
 } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { MysuruMap } from '../components/MysuruMap';
 import { SheetModal } from '../components/SheetModal';
 import { useAppState } from '../context/AppStateContext';
 import { useAuth } from '../context/AuthContext';
-import { formatINR } from '../lib/format';
+import { PALACE_COORDS } from '../data/seed';
+import { formatDistance, formatINR } from '../lib/format';
 import { mapProfileRow, type DbProfileRow } from '../lib/mappers';
-import { supabase } from '../lib/supabase';
-import type { ArtisanApprovalStatus, ArtisanProfile } from '../types';
+import { haversineMeters } from '../lib/routing';
+import { getSupabaseForPortal } from '../lib/supabase';
+import type { ArtisanApprovalStatus, ArtisanProfile, Spot } from '../types';
 
 type AdminTab = 'overview' | 'approvals' | 'shops' | 'activity';
 
 export function AdminPortal() {
+  const supabase = getSupabaseForPortal('admin');
   const { user, signOut } = useAuth();
   const { spots, bookings, crafts, reviews, refreshData, getSpotRating } = useAppState();
   const [tab, setTab] = useState<AdminTab>('approvals');
@@ -39,8 +44,29 @@ export function AdminPortal() {
   const [actionId, setActionId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<'all' | ArtisanApprovalStatus>('pending');
   const [previewLicense, setPreviewLicense] = useState<ArtisanProfile | null>(null);
+  const [previewQrSpot, setPreviewQrSpot] = useState<Spot | null>(null);
+  const [shopFilter, setShopFilter] = useState<'all' | 'craft_2km' | 'heritage' | 'food'>('all');
   const [rejectTarget, setRejectTarget] = useState<ArtisanProfile | null>(null);
   const [rejectReason, setRejectReason] = useState('');
+
+  const nearbyArtisanCount = useMemo(
+    () =>
+      spots.filter(
+        (s) => s.category === 'craft' && haversineMeters(PALACE_COORDS, s.geo) <= 2000,
+      ).length,
+    [spots],
+  );
+
+  const filteredSpots = useMemo(() => {
+    if (shopFilter === 'craft_2km') {
+      return spots.filter(
+        (s) => s.category === 'craft' && haversineMeters(PALACE_COORDS, s.geo) <= 2000,
+      );
+    }
+    if (shopFilter === 'heritage') return spots.filter((s) => s.category === 'heritage');
+    if (shopFilter === 'food') return spots.filter((s) => s.category === 'food');
+    return spots;
+  }, [spots, shopFilter]);
 
   const loadProfiles = useCallback(async () => {
     if (!supabase) return;
@@ -158,8 +184,8 @@ export function AdminPortal() {
   };
 
   return (
-    <div className="paper-texture min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-foreground text-background">
+    <div className="min-h-screen bg-[#FFFAF1]">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0F1115] text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-xl bg-background/10">
@@ -232,7 +258,8 @@ export function AdminPortal() {
                 { label: 'Pending Artisans', value: pendingArtisans.length, icon: Clock3, tone: 'text-heritage' },
                 { label: 'Approved Artisans', value: approvedArtisans.length, icon: BadgeCheck, tone: 'text-live' },
                 { label: 'Travelers', value: travelers.length, icon: Users, tone: 'text-primary' },
-                { label: 'Active Studios', value: spots.length, icon: Store, tone: 'text-primary' },
+                { label: 'Active Places', value: spots.length, icon: Store, tone: 'text-primary' },
+                { label: 'Artisans ≤ 2 km', value: nearbyArtisanCount, icon: BadgeCheck, tone: 'text-[#DC2626]' },
                 { label: 'Direct Volume', value: formatINR(totalRevenue), icon: IndianRupee, tone: 'text-live' },
                 {
                   label: 'Avg Rating',
@@ -250,6 +277,10 @@ export function AdminPortal() {
                   <p className="mt-1 text-[10px] font-semibold text-muted-foreground">{label}</p>
                 </div>
               ))}
+            </section>
+
+            <section>
+              <MysuruMap visibleSpots={spots} />
             </section>
 
             <section className="grid gap-4 lg:grid-cols-2">
@@ -480,54 +511,100 @@ export function AdminPortal() {
 
         {tab === 'shops' && (
           <div className="space-y-4">
-            <div>
-              <p className="section-kicker text-primary">Directory oversight</p>
-              <h2 className="mt-1 font-display text-2xl font-semibold">
-                Published studios &amp; artifact price ranges
-              </h2>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="section-kicker text-primary">Directory oversight</p>
+                <h2 className="mt-1 font-display text-2xl font-semibold">
+                  Real Mysuru places, 2 km artisans &amp; location QRs
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    { id: 'all', label: `All (${spots.length})` },
+                    { id: 'craft_2km', label: `Artisans ≤ 2 km (${nearbyArtisanCount})` },
+                    {
+                      id: 'heritage',
+                      label: `Heritage (${spots.filter((s) => s.category === 'heritage').length})`,
+                    },
+                    {
+                      id: 'food',
+                      label: `Food (${spots.filter((s) => s.category === 'food').length})`,
+                    },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setShopFilter(item.id)}
+                    className={`pressable min-h-9 rounded-full border px-3.5 text-[11px] font-bold ${
+                      shopFilter === item.id
+                        ? item.id === 'craft_2km'
+                          ? 'border-[#DC2626] bg-[#DC2626] text-white'
+                          : 'border-[#0F1115] bg-[#0F1115] text-white'
+                        : 'border-border bg-card text-muted-foreground'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {spots.length === 0 ? (
+            {filteredSpots.length === 0 ? (
               <div className="rounded-3xl border border-border bg-card p-8 text-center text-xs text-muted-foreground">
-                No studios have been published yet.
+                No places match this filter.
               </div>
             ) : (
               <div className="grid gap-3 md:grid-cols-2">
-                {spots.map((spot) => {
+                {filteredSpots.map((spot) => {
                   const rating = getSpotRating(spot.id);
                   const spotBookings = bookings.filter((b) => b.spotId === spot.id);
+                  const distMeters = haversineMeters(PALACE_COORDS, spot.geo);
+                  const isNearbyArtisan = spot.category === 'craft' && distMeters <= 2000;
                   return (
                     <article
                       key={spot.id}
-                      className="rounded-3xl border border-border bg-card p-4 shadow-paper"
+                      className={`rounded-3xl border bg-card p-4 shadow-paper ${
+                        isNearbyArtisan ? 'border-[#DC2626]/40' : 'border-border'
+                      }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="font-display text-lg font-semibold">{spot.name}</h3>
-                          <p className="text-xs text-muted-foreground">
-                            {spot.artisan} · {spot.neighborhood}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <h3 className="font-display text-lg font-semibold">{spot.name}</h3>
+                            {isNearbyArtisan && (
+                              <span className="rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[9px] font-extrabold text-[#B91C1C]">
+                                Artisan · {formatDistance(distMeters)}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {spot.neighborhood} · {formatDistance(distMeters)} from Palace
                           </p>
                         </div>
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                            spot.status === 'open'
-                              ? 'bg-emerald-soft text-live'
-                              : 'bg-muted text-muted-foreground'
-                          }`}
+                        <button
+                          type="button"
+                          onClick={() => setPreviewQrSpot(spot)}
+                          className="pressable inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full bg-[#0F1115] px-2.5 text-[10px] font-bold text-white"
                         >
-                          {spot.status}
-                        </span>
+                          <QrCode className="size-3 text-[#F0C259]" /> QR
+                        </button>
                       </div>
 
                       <div className="numeric mt-3 grid grid-cols-3 gap-2 rounded-2xl bg-background p-3 text-center text-[11px]">
                         <div>
                           <p className="font-extrabold text-primary">
                             {spot.artifactPriceMin !== undefined &&
-                            spot.artifactPriceMax !== undefined
+                            spot.artifactPriceMax !== undefined &&
+                            spot.artifactPriceMax > 0
                               ? `${formatINR(spot.artifactPriceMin)}–${formatINR(spot.artifactPriceMax)}`
-                              : 'Not listed'}
+                              : spot.price === 0
+                                ? 'Free'
+                                : formatINR(spot.price)}
                           </p>
-                          <p className="text-[9px] text-muted-foreground">Artifact range</p>
+                          <p className="text-[9px] text-muted-foreground">Price range</p>
                         </div>
                         <div>
                           <p className="font-extrabold text-heritage">
@@ -660,6 +737,41 @@ export function AdminPortal() {
                 <Download className="size-4" /> Download license copy
               </a>
             )}
+          </div>
+        </SheetModal>
+      )}
+
+      {previewQrSpot && (
+        <SheetModal
+          title={`${previewQrSpot.shortName} · Location QR`}
+          onClose={() => setPreviewQrSpot(null)}
+          variant="modal"
+        >
+          <div className="space-y-4 p-5 text-center">
+            <div className="mx-auto w-fit rounded-2xl border border-border bg-white p-3 shadow-sm">
+              <QRCodeSVG
+                value={`https://www.google.com/maps/search/?api=1&query=${previewQrSpot.geo.lat},${previewQrSpot.geo.lng}`}
+                size={180}
+                marginSize={2}
+                fgColor="#0F1115"
+                bgColor="#FFFFFF"
+              />
+            </div>
+            <div>
+              <p className="font-display text-lg font-semibold">{previewQrSpot.name}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{previewQrSpot.address}</p>
+              <p className="numeric mt-1 text-[11px] font-bold text-live">
+                {previewQrSpot.geo.lat.toFixed(5)}, {previewQrSpot.geo.lng.toFixed(5)}
+              </p>
+            </div>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${previewQrSpot.geo.lat},${previewQrSpot.geo.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pressable inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0F1115] text-xs font-bold text-white"
+            >
+              <ExternalLink className="size-4" /> Open exact pin in Google Maps
+            </a>
           </div>
         </SheetModal>
       )}

@@ -152,59 +152,109 @@ export function AuthPage({ portal }: { portal: Portal }) {
   };
 
   return (
-    <div className="paper-texture flex min-h-screen items-center justify-center bg-background px-4 py-8">
-      <main className="w-full max-w-md overflow-hidden rounded-[30px] border border-border bg-card shadow-lifted">
-        <div className="bg-primary px-6 py-7 text-primary-foreground">
+    <div className="grid min-h-screen w-full bg-[#FFFAF1] lg:grid-cols-[1.05fr_0.95fr]">
+      {/* Left cover / editorial gradient panel matching reference screenshot */}
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#EDE9DE] via-[#9D988E] to-[#5E5B55] px-7 py-8 text-white sm:px-12 sm:py-12">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full border border-white/15"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-[#C9982E]/15 blur-3xl"
+        />
+
+        <div className="relative z-10 flex items-center justify-between">
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center gap-2 text-[11px] font-bold text-primary-foreground/75"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/15 px-3.5 text-[11px] font-bold text-[#0F1115] backdrop-blur-sm transition-colors duration-200 hover:bg-white/25"
           >
-            <ArrowLeft className="size-4" /> Portal selection
+            <ArrowLeft className="size-3.5" /> Portal selection
           </Link>
-          <div className="mt-4 flex items-center gap-3">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-primary-foreground/10">
-              {isTraveler ? (
-                <Compass className="size-6 text-heritage" />
-              ) : (
-                <Store className="size-6 text-heritage" />
-              )}
-            </span>
-            <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-heritage">
-                Beyond the Palace
-              </p>
-              <h1 className="mt-1 font-display text-3xl font-semibold">
-                {isTraveler ? 'Traveler' : 'Artisan'} portal
-              </h1>
-            </div>
-          </div>
-          <p className="mt-4 text-xs leading-5 text-primary-foreground/70">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
+            {isTraveler ? <Compass className="size-3.5 text-[#F0C259]" /> : <Store className="size-3.5 text-[#F0C259]" />}
+            {isTraveler ? 'Traveler' : 'Artisan'}
+          </span>
+        </div>
+
+        <div className="relative z-10 mt-14 lg:mt-0">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[#D9A73A]">
+            Beyond The Palace
+          </p>
+          <h1 className="mt-3 font-display text-[48px] font-medium leading-[0.98] tracking-[-0.03em] text-white sm:text-[62px]">
+            {isTraveler ? (
+              <>
+                Heritage
+                <br />
+                Explorer
+              </>
+            ) : (
+              <>
+                Artisan
+                <br />
+                Studio Core
+              </>
+            )}
+          </h1>
+          <p className="mt-4 max-w-md text-sm leading-6 text-white/90 sm:text-base">
             {isTraveler
-              ? 'Your trails, passes, live map, and craft scans—in one traveler-only space.'
-              : 'Your studio, guests, earnings, and craft tags—in one artisan-only space.'}
+              ? 'Uncover hidden craft studios, local artisans, heritage trails & verified provenance across Mysuru.'
+              : 'Manage walk-ins, list artifact price ranges, issue authentic QR tags & keep 100% of your earnings.'}
           </p>
         </div>
 
-        <div className="p-6">
+        <div className="relative z-10 mt-10 hidden grid-cols-3 gap-3 border-t border-white/20 pt-6 lg:grid">
+          <div>
+            <p className="numeric font-display text-2xl font-semibold text-white">0%</p>
+            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/75">
+              Platform Fee
+            </p>
+          </div>
+          <div>
+            <p className="font-display text-2xl font-semibold text-white">Live</p>
+            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/75">
+              Studio Status
+            </p>
+          </div>
+          <div>
+            <p className="font-display text-2xl font-semibold text-white">QR</p>
+            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/75">
+              Verified Origin
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      {/* Right clean warm-ivory login panel matching reference screenshot */}
+      <main className="flex flex-col items-center justify-center bg-[#FFFAF1] px-6 py-10 sm:px-12">
+        <div className="w-full max-w-sm">
+          <div className="mb-8">
+            <p className="font-display text-[36px] font-bold leading-none tracking-[-0.03em] text-[#0F1115]">
+              Beyond <span className="text-[#C9982E]">The Palace</span>
+            </p>
+            <h2 className="mt-5 font-display text-[28px] font-medium tracking-[-0.02em] text-[#0F1115]">
+              {isSignUp ? (isArtisan ? 'Apply as Artisan' : 'Create Account') : 'Welcome Back'}
+            </h2>
+            <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#5C6370]">
+              {isTraveler ? 'Access the Heritage Core' : 'Access the Artisan Core'}
+            </p>
+          </div>
+
           {!isConfigured && (
-            <div className="mb-5 flex gap-2.5 rounded-2xl border border-heritage/40 bg-ochre-soft p-3.5 text-[11px] leading-5 text-foreground">
-              <AlertCircle className="mt-0.5 size-4 shrink-0 text-primary" />
+            <div className="mb-5 flex gap-2.5 rounded-2xl border border-[#C9982E]/40 bg-[#C9982E]/10 p-3.5 text-[11px] leading-5 text-[#0F1115]">
+              <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#C9982E]" />
               <div>
-                <p className="font-bold text-primary">Supabase not connected yet</p>
-                <p className="mt-0.5 text-muted-foreground">
-                  Copy <code className="rounded bg-background px-1 py-0.5">.env.example</code> to{' '}
-                  <code className="rounded bg-background px-1 py-0.5">.env</code>, add your{' '}
-                  <strong>VITE_SUPABASE_URL</strong> and{' '}
-                  <strong>VITE_SUPABASE_ANON_KEY</strong>, run{' '}
-                  <code className="rounded bg-background px-1 py-0.5">supabase/schema.sql</code>,
-                  then restart the dev server.
+                <p className="font-bold">Supabase not connected yet</p>
+                <p className="mt-0.5 text-[#5C6370]">
+                  Add <strong>VITE_SUPABASE_URL</strong> and <strong>VITE_SUPABASE_ANON_KEY</strong>{' '}
+                  to your <code className="rounded bg-white px-1">.env</code> file and restart.
                 </p>
               </div>
             </div>
           )}
 
           <div
-            className="grid grid-cols-2 rounded-full border border-border bg-background p-1"
+            className="mb-6 grid grid-cols-2 rounded-full border border-[#E4DFD4] bg-[#F1F4F8] p-1"
             role="group"
             aria-label="Sign in or create account"
           >
@@ -215,8 +265,8 @@ export function AuthPage({ portal }: { portal: Portal }) {
                 setIsSignUp(false);
                 setError('');
               }}
-              className={`min-h-11 rounded-full text-xs font-bold ${
-                isSignUp ? 'text-muted-foreground' : 'bg-primary text-primary-foreground'
+              className={`min-h-10 rounded-full text-[11px] font-bold transition-all duration-200 ${
+                isSignUp ? 'text-[#5C6370]' : 'bg-[#0F1115] text-white shadow-sm'
               }`}
             >
               Sign in
@@ -228,18 +278,17 @@ export function AuthPage({ portal }: { portal: Portal }) {
                 setIsSignUp(true);
                 setError('');
               }}
-              className={`min-h-11 rounded-full text-xs font-bold ${
-                isSignUp ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
+              className={`min-h-10 rounded-full text-[11px] font-bold transition-all duration-200 ${
+                isSignUp ? 'bg-[#0F1115] text-white shadow-sm' : 'text-[#5C6370]'
               }`}
             >
-              Create account
+              {isArtisan ? 'Apply' : 'Create account'}
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             {isSignUp && (
-              <label htmlFor={`${portal}-display-name`} className="block text-xs font-bold">
-                Display name
+              <div className="relative">
                 <input
                   id={`${portal}-display-name`}
                   name="displayName"
@@ -248,76 +297,73 @@ export function AuthPage({ portal }: { portal: Portal }) {
                   maxLength={80}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder="Full Display Name"
                   autoComplete="name"
-                  className="mt-2 min-h-12 w-full rounded-xl border border-input bg-background px-3 text-sm font-medium"
+                  className="min-h-13 w-full rounded-full border border-[#E2E7EE] bg-[#F1F4F8] px-5 text-sm font-medium text-[#0F1115] placeholder:text-[#6B7280] focus:border-[#C9982E] focus:bg-white focus:outline-none"
                 />
-              </label>
+              </div>
             )}
 
-            <label htmlFor={`${portal}-email`} className="block text-xs font-bold">
-              Email address
-              <div className="relative mt-2">
-                <Mail className="absolute left-3 top-3.5 size-4 text-muted-foreground" />
-                <input
-                  id={`${portal}-email`}
-                  name="email"
-                  required
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
-                  className="min-h-12 w-full rounded-xl border border-input bg-background pl-10 pr-3 text-sm font-medium"
-                />
-              </div>
-            </label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-5 top-4 size-4 text-[#6B7280]" />
+              <input
+                id={`${portal}-email`}
+                name="email"
+                required
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email Address"
+                autoComplete="email"
+                className="min-h-13 w-full rounded-full border border-[#E2E7EE] bg-[#F1F4F8] pl-12 pr-5 text-sm font-medium text-[#0F1115] placeholder:text-[#6B7280] focus:border-[#C9982E] focus:bg-white focus:outline-none"
+              />
+            </div>
 
-            <label htmlFor={`${portal}-password`} className="block text-xs font-bold">
-              Password
-              <div className="relative mt-2">
-                <LockKeyhole className="absolute left-3 top-3.5 size-4 text-muted-foreground" />
-                <input
-                  id={`${portal}-password`}
-                  name="password"
-                  required
-                  type={showPassword ? 'text' : 'password'}
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                  className="min-h-12 w-full rounded-xl border border-input bg-background pl-10 pr-12 text-sm font-medium"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-1 top-0.5 flex size-11 items-center justify-center text-muted-foreground"
-                >
-                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
-              </div>
-            </label>
+            <div className="relative">
+              <LockKeyhole className="pointer-events-none absolute left-5 top-4 size-4 text-[#6B7280]" />
+              <input
+                id={`${portal}-password`}
+                name="password"
+                required
+                type={showPassword ? 'text' : 'password'}
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                className="min-h-13 w-full rounded-full border border-[#E2E7EE] bg-[#F1F4F8] pl-12 pr-12 text-sm font-medium text-[#0F1115] placeholder:text-[#6B7280] focus:border-[#C9982E] focus:bg-white focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2 top-1 flex size-11 items-center justify-center text-[#6B7280] hover:text-[#0F1115]"
+              >
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
 
             {isSignUp && isArtisan && (
-              <div className="space-y-2 rounded-2xl border border-heritage/40 bg-ochre-soft/60 p-3.5">
+              <div className="space-y-2 rounded-2xl border border-[#C9982E]/40 bg-[#C9982E]/10 p-3.5">
                 <div className="flex items-start gap-2">
-                  <ShieldAlert className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <ShieldAlert className="mt-0.5 size-4 shrink-0 text-[#0F1115]" />
                   <div>
-                    <p className="text-[11px] font-bold text-primary">
+                    <p className="text-[11px] font-bold text-[#0F1115]">
                       Artisan license required for verification
                     </p>
-                    <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
-                      Upload a copy of your artisan license or GI craft card (JPG, PNG, or PDF,
-                      max 2 MB). Your account cannot be opened until our admin approves it.
+                    <p className="mt-0.5 text-[10px] leading-4 text-[#5C6370]">
+                      Upload your artisan license or GI craft card (JPG, PNG, or PDF, max 2 MB).
+                      Accounts open only after admin approval.
                     </p>
                   </div>
                 </div>
 
                 <label
                   htmlFor="artisan-license-upload"
-                  className={`pressable flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-2 text-center text-[11px] font-bold ${
+                  className={`pressable flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-dashed px-4 text-center text-[11px] font-bold ${
                     licenseFileName
-                      ? 'border-live bg-emerald-soft text-live'
-                      : 'border-primary/40 bg-background text-primary'
+                      ? 'border-[#1E5B45] bg-[#1E5B45]/10 text-[#1E5B45]'
+                      : 'border-[#0F1115]/30 bg-white text-[#0F1115]'
                   }`}
                 >
                   {licenseFileName ? (
@@ -345,7 +391,7 @@ export function AuthPage({ portal }: { portal: Portal }) {
                   <img
                     src={licenseDataUrl}
                     alt="Uploaded artisan license preview"
-                    className="max-h-32 w-full rounded-xl border border-border object-contain bg-background"
+                    className="max-h-28 w-full rounded-xl border border-[#E4DFD4] bg-white object-contain"
                   />
                 )}
               </div>
@@ -354,7 +400,7 @@ export function AuthPage({ portal }: { portal: Portal }) {
             {error && (
               <p
                 role="alert"
-                className="rounded-xl bg-destructive/10 p-3 text-[11px] font-semibold leading-5 text-destructive"
+                className="rounded-2xl bg-[#9F2525]/10 p-3 text-[11px] font-semibold leading-5 text-[#9F2525]"
               >
                 {error}
               </p>
@@ -363,7 +409,7 @@ export function AuthPage({ portal }: { portal: Portal }) {
             {status && (
               <p
                 role="status"
-                className="rounded-xl bg-emerald-soft p-3 text-[11px] font-semibold leading-5 text-live"
+                className="rounded-2xl bg-[#1E5B45]/10 p-3 text-[11px] font-semibold leading-5 text-[#1E5B45]"
               >
                 {status}
               </p>
@@ -372,10 +418,14 @@ export function AuthPage({ portal }: { portal: Portal }) {
             <button
               disabled={loading || !isConfigured}
               type="submit"
-              className="pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-xs font-bold text-primary-foreground disabled:opacity-60"
+              className="pressable mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#050505] text-[12px] font-extrabold uppercase tracking-[0.2em] text-white shadow-lifted transition-colors duration-200 hover:bg-[#1E2026] disabled:opacity-60"
             >
               {loading && <LoaderCircle className="size-4 animate-spin" />}
-              {isSignUp ? `Create ${portal} account` : `Sign in to ${portal} portal`}
+              {isSignUp
+                ? isArtisan
+                  ? 'Submit Application'
+                  : 'Create Account'
+                : 'Enter the Gates'}
             </button>
           </form>
 
@@ -384,29 +434,29 @@ export function AuthPage({ portal }: { portal: Portal }) {
               type="button"
               disabled={loading || !isConfigured}
               onClick={handleResetPassword}
-              className="mt-2 min-h-11 w-full text-[11px] font-bold text-primary disabled:opacity-50"
+              className="mt-2 min-h-10 w-full text-[11px] font-bold text-[#5C6370] hover:text-[#0F1115] disabled:opacity-50"
             >
               Forgot password?
             </button>
           )}
 
-          <div className="my-4 flex items-center gap-3 text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
+          <div className="my-4 flex items-center gap-3 text-[9px] font-bold uppercase tracking-[0.16em] text-[#6B7280]">
+            <span className="h-px flex-1 bg-[#E4DFD4]" />
             or continue with
-            <span className="h-px flex-1 bg-border" />
+            <span className="h-px flex-1 bg-[#E4DFD4]" />
           </div>
 
           <button
             type="button"
             disabled={loading || !isConfigured}
             onClick={handleGoogle}
-            className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[#D4D8DF] bg-white px-4 text-xs font-semibold text-[#0F1115] transition-colors duration-200 hover:bg-[#F1F4F8] disabled:opacity-60"
           >
             <GoogleIcon /> Continue with Google
           </button>
 
-          <p className="mt-5 text-center text-[10px] leading-5 text-muted-foreground">
-            Portal access is verified securely through Supabase Auth.
+          <p className="mt-6 text-center text-[10px] leading-5 text-[#6B7280]">
+            Verified securely through Supabase Auth.
           </p>
         </div>
       </main>

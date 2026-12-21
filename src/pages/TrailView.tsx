@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react';
 import { CraftArt } from '../components/CraftArt';
 import { HeritageBadges } from '../components/HeritageBadges';
 import { PalaceProgress } from '../components/PalaceProgress';
+import { TripPlannerChatbot } from '../components/TripPlannerChatbot';
 import { useAppState } from '../context/AppStateContext';
 import { useAuth } from '../context/AuthContext';
 import { formatClockMinutes, formatINR, formatStatus } from '../lib/format';
@@ -139,6 +140,10 @@ export function TrailView() {
           />
         </div>
 
+        <div className="mt-5">
+          <TripPlannerChatbot />
+        </div>
+
         <div className="mt-5 rounded-3xl border border-border bg-card p-6 text-center shadow-paper">
           <Sparkles className="mx-auto size-8 text-heritage" />
           <h2 className="mt-4 font-display text-2xl font-semibold">
@@ -248,6 +253,10 @@ export function TrailView() {
           totalCount={trailSpots.length}
           palacesFilled={palacesFilled}
         />
+      </div>
+
+      <div className="mt-5">
+        <TripPlannerChatbot />
       </div>
 
       <div
