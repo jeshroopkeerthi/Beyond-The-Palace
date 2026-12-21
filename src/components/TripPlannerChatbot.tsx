@@ -211,13 +211,13 @@ export function TripPlannerChatbot() {
 
   return (
     <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-paper">
-      <div className="flex items-center justify-between border-b border-border/80 bg-[#3D462B] px-5 py-4 text-[#F9F6F0]">
+      <div className="flex items-center justify-between border-b border-border/80 bg-[#3B2416] px-5 py-4 text-[#F4EBD9]">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-2xl bg-[#C69C46]/25 text-[#C69C46]">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-[#B8893B]/25 text-[#B8893B]">
             <Bot className="size-5" />
           </span>
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#C69C46]">
+            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#B8893B]">
               Live Trip Assistant
             </p>
             <h2 className="font-display text-lg font-medium leading-tight">
@@ -225,7 +225,7 @@ export function TripPlannerChatbot() {
             </h2>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-[#C69C46]">
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-[#B8893B]">
           <Sparkles className="size-3" /> {spots.length} places
         </span>
       </div>
@@ -233,7 +233,7 @@ export function TripPlannerChatbot() {
       {/* Messages */}
       <div
         ref={listRef}
-        className="hide-scrollbar max-h-80 space-y-3 overflow-y-auto bg-[#F9F6F0] p-4"
+        className="hide-scrollbar max-h-80 space-y-3 overflow-y-auto bg-[#F4EBD9] p-4"
       >
         {messages.map((msg) => (
           <div

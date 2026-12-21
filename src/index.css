@@ -4,8 +4,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", sans-serif;
-  --font-display: "Fraunces", serif;
+  --font-sans: "EB Garamond", Georgia, serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-hand: "Caveat", cursive;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -44,38 +45,38 @@
 
 :root {
   color-scheme: light;
-  --radius: 1rem;
-  --background: #f3ebdd;
-  --foreground: #211a16;
-  --card: #ede3d1;
-  --card-foreground: #211a16;
-  --popover: #f8f2e7;
-  --popover-foreground: #211a16;
-  --primary: #211a16;
-  --primary-foreground: #f3ebdd;
-  --secondary: #333d32;
-  --secondary-foreground: #f3ebdd;
-  --muted: #e6dac5;
-  --muted-foreground: #5c4e43;
-  --accent: #b58b50;
-  --accent-foreground: #211a16;
-  --destructive: #713b32;
-  --destructive-foreground: #f3ebdd;
-  --border: #d9ccb4;
-  --input: #d2c3a8;
-  --ring: #b58b50;
-  --live: #333d32;
-  --live-foreground: #f3ebdd;
-  --heritage: #b58b50;
-  --heritage-foreground: #211a16;
-  --terracotta: #713b32;
-  --surface: #ece2cf;
-  --surface-foreground: #211a16;
-  --rosewood-soft: rgba(113, 59, 50, 0.11);
-  --emerald-soft: rgba(51, 61, 50, 0.12);
-  --ochre-soft: rgba(181, 139, 80, 0.18);
-  --shadow-paper-value: 0 12px 32px -20px rgba(33, 26, 22, 0.24), 0 2px 6px -2px rgba(33, 26, 22, 0.08);
-  --shadow-lifted-value: 0 26px 64px -22px rgba(33, 26, 22, 0.34), 0 6px 18px -6px rgba(113, 59, 50, 0.14);
+  --radius: 0.75rem;
+  --background: #f4ebd9;
+  --foreground: #2a1a10;
+  --card: #efe3cc;
+  --card-foreground: #2a1a10;
+  --popover: #f8f1e2;
+  --popover-foreground: #2a1a10;
+  --primary: #3b2416;
+  --primary-foreground: #f4ebd9;
+  --secondary: #5a3a26;
+  --secondary-foreground: #f4ebd9;
+  --muted: #e8dac0;
+  --muted-foreground: #5c4332;
+  --accent: #b8893b;
+  --accent-foreground: #2a1a10;
+  --destructive: #9e2b25;
+  --destructive-foreground: #f4ebd9;
+  --border: #d4c3a4;
+  --input: #cbb896;
+  --ring: #b8893b;
+  --live: #3b5336;
+  --live-foreground: #f4ebd9;
+  --heritage: #b8893b;
+  --heritage-foreground: #2a1a10;
+  --stamp: #9e2b25;
+  --surface: #ece0c7;
+  --surface-foreground: #2a1a10;
+  --rosewood-soft: rgba(158, 43, 37, 0.1);
+  --emerald-soft: rgba(59, 83, 54, 0.11);
+  --ochre-soft: rgba(184, 137, 59, 0.18);
+  --shadow-paper-value: 0 12px 30px -18px rgba(42, 26, 16, 0.25), 0 2px 6px -2px rgba(42, 26, 16, 0.08);
+  --shadow-lifted-value: 0 26px 58px -20px rgba(42, 26, 16, 0.34), 0 6px 18px -6px rgba(59, 36, 22, 0.16);
 }
 
 .dark {
@@ -464,6 +465,88 @@
 
 .magnetic-btn:active {
   transform: translateY(0) scale(0.985);
+}
+
+/* Handwritten travel journal font utility */
+.font-hand {
+  font-family: "Caveat", cursive;
+}
+
+/* Aged postcard paper texture */
+.postcard-paper {
+  background-color: #f4ebd9;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(184, 137, 59, 0.08) 0, transparent 36%),
+    radial-gradient(circle at 86% 80%, rgba(158, 43, 37, 0.05) 0, transparent 32%),
+    radial-gradient(rgba(42, 26, 16, 0.045) 0.7px, transparent 0.7px);
+  background-size: auto, auto, 5px 5px;
+}
+
+/* Perforated postage-stamp Explore button */
+.stamp-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background-color: #9e2b25;
+  color: #f4ebd9;
+  padding: 0.9rem 2rem;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  border: 2px dashed rgba(244, 235, 217, 0.72);
+  outline: 4px solid #9e2b25;
+  box-shadow: 0 12px 26px -12px rgba(42, 26, 16, 0.45);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stamp-btn:hover {
+  background-color: #84221d;
+  outline-color: #84221d;
+  transform: translateY(-2px) rotate(-1deg);
+  box-shadow: 0 18px 34px -14px rgba(42, 26, 16, 0.5);
+}
+
+.stamp-btn:active {
+  transform: translateY(0) rotate(0deg) scale(0.98);
+}
+
+/* Gentle vintage photograph hover distortion */
+.vintage-photo img {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+}
+
+.vintage-photo:hover img {
+  transform: scale(1.045) rotate(0.4deg);
+}
+
+/* Soft pulsing map pin highlight (calm, heritage-paced) */
+@keyframes map-pin-soft-pulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.18);
+  }
+}
+
+.map-pin-pulse {
+  animation: map-pin-soft-pulse 3s ease-in-out infinite;
+}
+
+/* Disable non-essential animations when user prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 [data-sonner-toast] {

@@ -112,10 +112,11 @@ export function MysuruMap({
 
       const marker = L.circleMarker([spot.geo.lat, spot.geo.lng], {
         radius: isSelected ? 11 : isNearbyArtisan ? 9.5 : 8,
-        fillColor: isSelected ? '#C9982E' : pinColor,
+        fillColor: isSelected ? '#B8893B' : pinColor,
         fillOpacity: 1,
-        color: isNearbyArtisan ? '#FEE2E2' : '#FAF6F0',
+        color: isNearbyArtisan ? '#FEE2E2' : '#F4EBD9',
         weight: isNearbyArtisan ? 3.5 : 3,
+        className: isSelected ? 'map-pin-pulse' : '',
       })
         .bindTooltip(
           isNearbyArtisan

@@ -152,9 +152,9 @@ export function AuthPage({ portal }: { portal: Portal }) {
   };
 
   return (
-    <div className="grid min-h-screen w-full bg-[#F9F6F0] lg:grid-cols-[1.05fr_0.95fr]">
-      {/* Left cover panel — Deep Olive */}
-      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#3D462B] via-[#313922] to-[#1F2416] px-7 py-8 text-[#F9F6F0] sm:px-12 sm:py-12">
+    <div className="postcard-paper grid min-h-screen w-full bg-[#F4EBD9] lg:grid-cols-[1.05fr_0.95fr]">
+      {/* Left cover panel — Heritage Brown */}
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#3B2416] via-[#2F1C11] to-[#1F130B] px-7 py-8 text-[#F4EBD9] sm:px-12 sm:py-12">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full border border-white/15"
@@ -225,18 +225,18 @@ export function AuthPage({ portal }: { portal: Portal }) {
         </div>
       </aside>
 
-      {/* Right Raw Silk Ivory login panel */}
-      <main className="flex flex-col items-center justify-center bg-[#F9F6F0] px-6 py-10 sm:px-12">
+      {/* Right Ivory login panel */}
+      <main className="flex flex-col items-center justify-center bg-[#F4EBD9] px-6 py-10 sm:px-12">
         <div className="w-full max-w-sm">
           <div className="mb-8">
-            <p className="font-display text-[36px] font-bold leading-none tracking-[-0.03em] text-[#3D462B]">
-              Beyond <span className="text-[#C69C46]">The Palace</span>
+            <p className="font-display text-[36px] font-bold leading-none tracking-[-0.03em] text-[#3B2416]">
+              Beyond <span className="italic text-[#B8893B]">the Palace</span>
             </p>
-            <h2 className="mt-5 font-display text-[28px] font-medium tracking-[-0.02em] text-[#23211D]">
+            <h2 className="mt-5 font-display text-[28px] font-medium tracking-[-0.02em] text-[#2A1A10]">
               {isSignUp ? (isArtisan ? 'Apply as Artisan' : 'Create Account') : 'Welcome Back'}
             </h2>
-            <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#6B754E]">
-              {isTraveler ? 'Access the Heritage Core' : 'Access the Artisan Core'}
+            <p className="mt-1.5 font-hand text-xl text-[#9E2B25]">
+              {isTraveler ? 'Your Mysuru travel journal awaits' : 'Share your craft with curious travellers'}
             </p>
           </div>
 
@@ -418,7 +418,7 @@ export function AuthPage({ portal }: { portal: Portal }) {
             <button
               disabled={loading || !isConfigured}
               type="submit"
-              className="pressable mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#3D462B] text-[12px] font-extrabold uppercase tracking-[0.2em] text-[#F9F6F0] shadow-lifted transition-colors duration-200 hover:bg-[#2F3721] disabled:opacity-60"
+              className="stamp-btn mt-2 flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 disabled:opacity-60"
             >
               {loading && <LoaderCircle className="size-4 animate-spin" />}
               {isSignUp

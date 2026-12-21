@@ -60,10 +60,11 @@ export function HiddenMysuruMap({
       const fill = gem.category === 'artisan' ? '#713B32' : '#333D32';
       const marker = L.circleMarker([gem.lat, gem.lng], {
         radius: isSelected ? 12 : 9,
-        fillColor: isSelected ? '#B58B50' : fill,
+        fillColor: isSelected ? '#B8893B' : fill,
         fillOpacity: 1,
-        color: '#F3EBDD',
+        color: '#F4EBD9',
         weight: isSelected ? 4 : 3,
+        className: isSelected ? 'map-pin-pulse' : '',
       })
         .bindTooltip(`${gem.name}${gem.notOnTouristMap ? ' ★' : ''}`, {
           direction: 'top',

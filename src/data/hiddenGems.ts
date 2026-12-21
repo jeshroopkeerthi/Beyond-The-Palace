@@ -26,8 +26,7 @@ export const HIDDEN_GEMS: HiddenGemItem[] = [
     feature: 'The story of traditional Mysuru toys.',
     story:
       'A quiet home-gallery preserving the painted figures, lacquer toys, and Ganjifa craft traditions that once filled every old-town courtyard during Dasara.',
-    imageUrl:
-      'https://images.openai.com/static-rsc-4/AZYojnPO6NmRJBI16-DI3MNXOTXvXc4QoT3AecbveT68EbaGHV4roYf9cjyGeothiiyVzjBtkEcvVzDz0J4QDh061z1P3fy8pN6EEQCMq2LpSJxqI038UYB2Fd2MCVuXcLxxQmjRqatTpad7jtbmCvA0NMSa3ysI1APA_6lZcrU?purpose=inline',
+    imageUrl: '/images/chitralaya.jpg',
     fallbackGradient: 'from-[#713B32] via-[#4A261F] to-[#211A16]',
     lat: 12.3012,
     lng: 76.6498,
@@ -44,8 +43,7 @@ export const HIDDEN_GEMS: HiddenGemItem[] = [
     feature: 'Meet the sculptor and explore the art of stone carving.',
     story:
       'Tucked inside the historic lanes of Agrahara, chisels still tap calmly against soapstone and granite, continuing a sculptural lineage linked to classical Karnataka temples.',
-    imageUrl:
-      'https://images.openai.com/static-rsc-4/GYfJ0ErkHP8yzttZm2AUtC0pEEBcTENOhyembgoBns2-nt3s5Bt8cTUiH04xpL3tXOpflva38nmn0-7EZKA_yH6EpHBdSqaG4r3l6wlP5l-yZOGMQGGeTSAtLC2BJynKAZILV765VovKYPeW5_EMfJksWwImUjvtaatP9dI_uYY?purpose=inline',
+    imageUrl: '/images/kashyapashilpa.jpg',
     fallbackGradient: 'from-[#333D32] via-[#283027] to-[#211A16]',
     lat: 12.2974,
     lng: 76.6526,
@@ -62,8 +60,7 @@ export const HIDDEN_GEMS: HiddenGemItem[] = [
     feature: 'From raw wood to intricate artwork.',
     story:
       'A traditional Mysuru rosewood-inlay workshop where dark timber planks are patiently fitted with hand-cut geometric motifs, floral scrollwork, and royal scenes.',
-    imageUrl:
-      'https://images.openai.com/static-rsc-4/Te4il7QcC2QJ8R7hl9YLOxAnLHBhr5GuP6JZHbRdrvty5xIbxjLmBXBE6swYypG2XRqoXBtbC4zsOmwdPmQ5ET2M8PZa1ZsirlksXVQYjapTbNgoi8qfyf9bB1AAAixDL3gW4q3afMLTnAQmI-KsGUFnfhgyt9A7GM4dPb6aaUM?purpose=inline',
+    imageUrl: '/images/arun-fine-arts.jpg',
     fallbackGradient: 'from-[#5A3528] via-[#3A221A] to-[#211A16]',
     lat: 12.3156,
     lng: 76.6538,
@@ -80,8 +77,7 @@ export const HIDDEN_GEMS: HiddenGemItem[] = [
     feature: 'The stories behind Mysuru’s doll-making traditions.',
     story:
       'South India’s first dedicated dolls gallery celebrates the heritage of Bombe Habba — arranging handcrafted terracotta, wood, and silk dolls into vivid cultural tableaus.',
-    imageUrl:
-      'https://images.openai.com/static-rsc-4/vLlzCFWPsDIv-yRD4bTLzlURLvBzXujsfrbLRz-X5S4DmGh-OndfZ68_Crg19eeFO1O6zBmkUmGdzxNZjGLoCgWHVczRm-qLUKQF7-GvgoaN4c9gFEcCj0EOeh3_7BRKiOvQpnaOr9P_NrQj-PsWjjFoxLRkF1ycKwiIb7wZggs?purpose=inline',
+    imageUrl: '/images/kala-devi-museum.jpg',
     fallbackGradient: 'from-[#7A5230] via-[#4D331E] to-[#211A16]',
     lat: 12.2925,
     lng: 76.6345,
@@ -98,8 +94,7 @@ export const HIDDEN_GEMS: HiddenGemItem[] = [
     feature: 'Forgotten traditions and indigenous knowledge.',
     story:
       'A serene museum showcasing South India’s folk and tribal heritage — vernacular dwellings, woven baskets, agrarian tools, and songs passed down across generations.',
-    imageUrl:
-      'https://images.openai.com/static-rsc-4/xFDtmuP-8dsGMyBxta_zNJInM_5yHDbegnibLkolPR0Vk4PtwAiGTRF9X1zOqKYdg-Am6Q6VJAJYoNQxCyXZXUJ64lOMHuh4ToSATeGFuURuvT-dmNqR5-pzJrAA3jHTa-KuiRu-iPDhP657Muevore0NnR4zN8Qs1yU4tWSE?purpose=inline',
+    imageUrl: '/images/manav-sangrahalaya.jpg',
     fallbackGradient: 'from-[#333D32] via-[#2B3329] to-[#211A16]',
     lat: 12.3114,
     lng: 76.6689,
@@ -116,8 +111,7 @@ export const HIDDEN_GEMS: HiddenGemItem[] = [
     feature: 'The history and craft behind Mysuru’s sandalwood legacy.',
     story:
       'Housed at Aranya Bhavan, this specialized museum tells the story of royal sandalwood forests, traditional distillation, fine woodcarving, and modern conservation.',
-    imageUrl:
-      'https://images.openai.com/static-rsc-4/I2tLc4PvUuFurnMgXBzsRFZ1_VXZYkd2HD_d16jOAFzLLXw0ZRJah1hOJ98f2vVQ7Ft21Dd7Zbq5M-6atjcoxcOQ_jDTwFvk1PYCN63qDWQVyAmKepJ8rnneW4Nx9eF0Bhe2-DRP4ziVXUlS6JBtWmkHvtbxdj7vQfLzKeklOxM?purpose=inline',
+    imageUrl: '/images/sandalwood-museum.jpg',
     fallbackGradient: 'from-[#B58B50] via-[#6E512B] to-[#211A16]',
     lat: 12.2862,
     lng: 76.6458,
@@ -151,8 +145,7 @@ export const THEN_NOW_SCENES: ThenNowScene[] = [
     memoryQuote:
       '“As children, we walked from Agrahara to Devaraja Market just to smell fresh jasmine and hear the clock tower chime.”',
     memoryAuthor: 'Long-time resident, Devaraja Mohalla',
-    imageUrl:
-      'https://images.openai.com/static-rsc-4/xFDtmuP-8dsGMyBxta_zNJInM_5yHDbegnibLkolPR0Vk4PtwAiGTRF9X1zOqKYdg-Am6Q6VJAJYoNQxCyXZXUJ64lOMHuh4ToSATeGFuURuvT-dmNqR5-pzJrAA3jHTa-KuiRu-iPDhP657Muevore0NnR4zN8Qs1yU4tWSE?purpose=inline',
+    imageUrl: '/images/then-now-streets.jpg',
   },
   {
     id: 'workshops',
@@ -165,8 +158,7 @@ export const THEN_NOW_SCENES: ThenNowScene[] = [
     memoryQuote:
       '“The tools haven’t changed much in seventy years — only the visitors now come asking how each piece is born.”',
     memoryAuthor: 'Craft quarter neighbor, Mandi Mohalla',
-    imageUrl:
-      'https://images.openai.com/static-rsc-4/Te4il7QcC2QJ8R7hl9YLOxAnLHBhr5GuP6JZHbRdrvty5xIbxjLmBXBE6swYypG2XRqoXBtbC4zsOmwdPmQ5ET2M8PZa1ZsirlksXVQYjapTbNgoi8qfyf9bB1AAAixDL3gW4q3afMLTnAQmI-KsGUFnfhgyt9A7GM4dPb6aaUM?purpose=inline',
+    imageUrl: '/images/then-now-workshops.jpg',
   },
   {
     id: 'buildings',
@@ -179,8 +171,7 @@ export const THEN_NOW_SCENES: ThenNowScene[] = [
     memoryQuote:
       '“Even when the city expands around them, stepping through these carved wooden doors slows the clock right down.”',
     memoryAuthor: 'Heritage walker, Nazarbad',
-    imageUrl:
-      'https://images.openai.com/static-rsc-4/I2tLc4PvUuFurnMgXBzsRFZ1_VXZYkd2HD_d16jOAFzLLXw0ZRJah1hOJ98f2vVQ7Ft21Dd7Zbq5M-6atjcoxcOQ_jDTwFvk1PYCN63qDWQVyAmKepJ8rnneW4Nx9eF0Bhe2-DRP4ziVXUlS6JBtWmkHvtbxdj7vQfLzKeklOxM?purpose=inline',
+    imageUrl: '/images/then-now-buildings.jpg',
   },
 ];
 
