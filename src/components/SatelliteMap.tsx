@@ -308,8 +308,9 @@ export function SatelliteMap({
         radius: isSelected ? 11 : isNearbyArtisan ? 9.5 : 8,
         fillColor: color,
         fillOpacity: 1,
-        color: isNearbyArtisan ? '#FEE2E2' : '#FAF6F0',
+        color: isNearbyArtisan ? '#FEE2E2' : '#F4EBD9',
         weight: isNearbyArtisan ? 3.5 : 3,
+        className: isSelected ? 'map-pin-pulse' : '',
       })
         .bindTooltip(`${spot.shortName}${etaText}`, {
           direction: 'top',

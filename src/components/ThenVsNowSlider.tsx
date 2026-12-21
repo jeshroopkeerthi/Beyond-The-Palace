@@ -58,24 +58,36 @@ export function ThenVsNowSlider() {
         <img
           src={scene.imageUrl}
           alt={`${scene.title} — ${scene.eraAfter}`}
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.style.opacity = '0';
+          }}
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-[#333D32]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#F3EBDD] backdrop-blur-sm">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#3B2416] via-[#5C3A24] to-[#2A1A10] p-6 text-center text-[#F4EBD9]">
+          <p className="font-display text-lg font-semibold">{scene.title}</p>
+          <p className="mt-1 font-mono text-[10px] text-[#B8893B]">Add: public{scene.imageUrl}</p>
+        </div>
+        <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#3B2416]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#F4EBD9] backdrop-blur-sm">
           {scene.eraAfter}
         </span>
 
         {/* Archival "Then" clipped layer (left) */}
         <div
-          className="pointer-events-none absolute inset-0 overflow-hidden"
+          className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         >
           <img
             src={scene.imageUrl}
             alt={`${scene.title} — ${scene.eraBefore}`}
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.style.opacity = '0';
+            }}
             className="h-full w-full object-cover sepia contrast-110 brightness-90 saturate-75"
           />
-          <div className="absolute inset-0 bg-[#211A16]/20 mix-blend-multiply" />
-          <span className="absolute left-3 top-3 rounded-full bg-[#211A16]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#B58B50] backdrop-blur-sm">
+          <div className="absolute inset-0 bg-[#2A1A10]/25 mix-blend-multiply" />
+          <span className="absolute left-3 top-3 rounded-full bg-[#2A1A10]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#B8893B] backdrop-blur-sm">
             {scene.eraBefore}
           </span>
         </div>

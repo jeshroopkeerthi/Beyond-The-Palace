@@ -184,8 +184,8 @@ export function AdminPortal() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9F6F0]">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#3D462B] text-[#F9F6F0]">
+    <div className="postcard-paper min-h-screen bg-[#F4EBD9]">
+      <header className="sticky top-0 z-30 border-b border-[#B8893B]/30 bg-[#3B2416] text-[#F4EBD9]">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-xl bg-background/10">

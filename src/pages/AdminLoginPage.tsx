@@ -33,8 +33,8 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen w-full bg-[#F9F6F0] lg:grid-cols-[1.05fr_0.95fr]">
-      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#3D462B] via-[#313922] to-[#1F2416] px-7 py-8 text-[#F9F6F0] sm:px-12 sm:py-12">
+    <div className="postcard-paper grid min-h-screen w-full bg-[#F4EBD9] lg:grid-cols-[1.05fr_0.95fr]">
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#3B2416] via-[#2F1C11] to-[#1F130B] px-7 py-8 text-[#F4EBD9] sm:px-12 sm:py-12">
         <div className="relative z-10">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#C69C46]">
             <ShieldCheck className="size-3.5" /> Internal Operations
@@ -59,17 +59,17 @@ export function AdminLoginPage() {
         </p>
       </aside>
 
-      <main className="flex items-center justify-center bg-[#F9F6F0] px-6 py-10 sm:px-12">
+      <main className="flex items-center justify-center bg-[#F4EBD9] px-6 py-10 sm:px-12">
         <div className="w-full max-w-sm">
           <div className="mb-8">
-            <p className="font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-[#3D462B]">
-              Beyond <span className="text-[#C69C46]">The Palace</span>
+            <p className="font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-[#3B2416]">
+              Beyond <span className="italic text-[#B8893B]">the Palace</span>
             </p>
-            <h2 className="mt-5 font-display text-[26px] font-medium text-[#23211D]">
+            <h2 className="mt-5 font-display text-[26px] font-medium text-[#2A1A10]">
               Admin Sign In
             </h2>
-            <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#6B754E]">
-              Access Operations Console
+            <p className="mt-1.5 font-hand text-xl text-[#9E2B25]">
+              Operations &amp; license review desk
             </p>
           </div>
 
@@ -131,7 +131,7 @@ export function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading || !isConfigured}
-              className="pressable mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#3D462B] text-[12px] font-extrabold uppercase tracking-[0.2em] text-[#F9F6F0] shadow-lifted transition-colors duration-200 hover:bg-[#2F3721] disabled:opacity-60"
+              className="stamp-btn mt-2 flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 disabled:opacity-60"
             >
               {loading && <LoaderCircle className="size-4 animate-spin" />}
               Enter Console

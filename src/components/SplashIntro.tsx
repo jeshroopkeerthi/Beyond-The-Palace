@@ -1,120 +1,88 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import { CornerFlourish } from './HeritageOrnaments';
 
 export function SplashIntro({ onDone }: { onDone: () => void }) {
+  const prefersReduced = useReducedMotion();
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const exitTimer = window.setTimeout(() => {
-      setExiting(true);
-    }, 2400);
-
-    const doneTimer = window.setTimeout(() => {
+    if (prefersReduced) {
       onDone();
-    }, 3000);
+      return;
+    }
+
+    const exitTimer = window.setTimeout(() => setExiting(true), 1750);
+    const doneTimer = window.setTimeout(() => onDone(), 2300);
 
     return () => {
       window.clearTimeout(exitTimer);
       window.clearTimeout(doneTimer);
     };
-  }, [onDone]);
+  }, [onDone, prefersReduced]);
 
   const handleSkip = () => {
     if (exiting) return;
     setExiting(true);
-    window.setTimeout(onDone, 350);
+    window.setTimeout(onDone, 300);
   };
+
+  if (prefersReduced) return null;
 
   return (
     <div
       role="status"
-      aria-label="Opening Beyond The Palace"
-      className={`fixed inset-0 z-[2000] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#3D462B] via-[#2F3721] to-[#1D2214] px-6 text-[#F9F6F0] transition-all duration-500 ${
-        exiting ? 'pointer-events-none -translate-y-3 opacity-0' : 'translate-y-0 opacity-100'
+      aria-label="Opening Beyond the Palace postcard"
+      className={`fixed inset-0 z-[2000] flex items-center justify-center bg-[#3B2416] p-5 transition-opacity duration-500 ${
+        exiting ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
-      style={{ transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)' }}
+      style={{ perspective: '1200px' }}
     >
-      {/* Ambient pulsing royal gold halo */}
-      <div
-        aria-hidden="true"
-        className="splash-glow pointer-events-none absolute size-[340px] rounded-full bg-heritage/25 blur-3xl sm:size-[480px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute size-[520px] rounded-full border border-heritage/15 sm:size-[680px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute size-[380px] rounded-full border border-primary-foreground/10 sm:size-[500px]"
-      />
+      <motion.div
+        initial={{ opacity: 0, rotateX: -28, scale: 0.92, y: 18 }}
+        animate={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
+        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+        className="postcard-paper relative w-full max-w-lg border-2 border-[#B8893B] p-8 text-center shadow-lifted sm:p-11"
+      >
+        <CornerFlourish position="tl" className="absolute left-3 top-3" />
+        <CornerFlourish position="tr" className="absolute right-3 top-3" />
+        <CornerFlourish position="bl" className="absolute bottom-3 left-3" />
+        <CornerFlourish position="br" className="absolute bottom-3 right-3" />
 
-      {/* Center animated title composition */}
-      <div className="splash-drift relative z-10 flex flex-col items-center text-center">
-        {/* Minimal Mysuru Palace dome emblem */}
-        <svg
-          viewBox="0 0 120 56"
-          className="splash-rise-fast mb-4 h-12 w-24 text-heritage sm:h-14 sm:w-28"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+        {/* Small stamp-red postmark */}
+        <div
           aria-hidden="true"
+          className="mx-auto flex size-16 flex-col items-center justify-center rounded-full border-2 border-dashed border-[#9E2B25] text-[#9E2B25] opacity-85 -rotate-6"
         >
-          <path d="M60 6 C54 12 49 18 49 25 L71 25 C71 18 66 12 60 6 Z" />
-          <line x1="60" y1="2" x2="60" y2="6" />
-          <path d="M36 22 C32 26 29 30 29 34 L43 34 C43 30 40 26 36 22 Z" />
-          <path d="M84 22 C80 26 77 30 77 34 L91 34 C91 30 88 26 84 22 Z" />
-          <path d="M16 50 L16 34 L104 34 L104 50" />
-          <path d="M49 50 L49 41 A11 11 0 0 1 71 41 L71 50" />
-          <line x1="8" y1="50" x2="112" y2="50" />
-        </svg>
+          <span className="text-[8px] font-bold uppercase tracking-[0.18em]">Mysuru</span>
+          <span className="font-hand text-base leading-none">Post</span>
+        </div>
 
-        <p
-          className="splash-rise-fast text-[10px] font-bold uppercase tracking-[0.28em] text-[#C69C46] sm:text-[11px]"
-          style={{ animationDelay: '100ms' }}
-        >
-          Mysuru • Heritage &amp; Makers
-        </p>
-
-        <h1 className="mt-4 font-display leading-[0.95] tracking-[-0.04em]">
-          <span
-            className="splash-rise-slow block text-[52px] font-bold text-[#F9F6F0] sm:text-[76px]"
-            style={{ animationDelay: '200ms' }}
-          >
-            Beyond
-          </span>
-          <span
-            className="splash-rise-slow mt-1 block text-[44px] font-semibold italic text-[#C69C46] sm:text-[64px]"
-            style={{ animationDelay: '360ms' }}
-          >
-            The Palace
-          </span>
+        <p className="mt-5 font-hand text-2xl text-[#9E2B25]">Dear Traveller...</p>
+        <h1 className="mt-1 font-display text-4xl font-bold tracking-[-0.02em] text-[#2A1A10] sm:text-5xl">
+          Beyond the <span className="italic text-[#B8893B]">Palace</span>
         </h1>
-
-        <span
-          aria-hidden="true"
-          className="splash-line-draw mt-5 block h-[2px] w-36 rounded-full bg-gradient-to-r from-transparent via-[#C69C46] to-transparent sm:w-48"
-        />
-
-        <p
-          className="splash-rise-fast mt-4 max-w-xs text-xs font-medium tracking-[0.04em] text-white/90 sm:max-w-sm sm:text-sm"
-          style={{ animationDelay: '580ms' }}
-        >
-          Where travelers meet the hands that shape Mysuru
+        <p className="mt-3 text-sm italic text-[#5C4332]">
+          Unfolding a journal of old streets, quiet workshops &amp; living stories.
         </p>
-      </div>
 
-      {/* Bottom progress hairline */}
-      <div className="absolute inset-x-0 bottom-0 h-[3px] bg-primary-foreground/10">
-        <div className="splash-progress h-full bg-gradient-to-r from-heritage/60 via-heritage to-primary-foreground/90" />
-      </div>
+        <div className="mx-auto mt-6 h-[2px] w-36 overflow-hidden rounded-full bg-[#3B2416]/15">
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 1.65, ease: [0.4, 0, 0.2, 1] }}
+            style={{ transformOrigin: '0% 50%' }}
+            className="h-full bg-[#9E2B25]"
+          />
+        </div>
+      </motion.div>
 
       <button
         type="button"
         onClick={handleSkip}
-        className="pressable absolute bottom-6 right-6 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-primary-foreground/85 backdrop-blur-sm transition-colors duration-200 hover:bg-primary-foreground/20"
+        className="pressable absolute bottom-6 right-6 border border-[#F4EBD9]/35 bg-[#2A1A10]/60 px-4 py-2 font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F4EBD9] hover:bg-[#2A1A10]"
       >
-        Skip
+        Skip postcard
       </button>
     </div>
   );

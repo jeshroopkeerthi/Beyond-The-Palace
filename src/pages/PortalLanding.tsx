@@ -1,167 +1,353 @@
-import { ArrowRight, Compass, HelpCircle, MapPin, QrCode, Satellite, ShieldCheck, Store } from 'lucide-react';
+import { ArrowDown, ArrowRight, Compass, HelpCircle, MapPin, Store } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  ImageReveal,
+  MagneticButton,
+  ParallaxFrame,
+  SplitHeadline,
+  TravelRouteProgress,
+} from '../components/EditorialMotion';
+import {
+  CornerFlourish,
+  FloralMotifDivider,
+  HandArrow,
+  PalaceArchBorder,
+} from '../components/HeritageOrnaments';
+import { JournalPhoto } from '../components/JournalPhoto';
 import { SplashIntro } from '../components/SplashIntro';
 import { WelcomePopup } from '../components/WelcomePopup';
 
+const POSTCARD_SEEN_KEY = 'btp-postcard-seen';
+
 export function PortalLanding() {
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(POSTCARD_SEEN_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
   const [welcomeOpen, setWelcomeOpen] = useState(false);
 
   const handleSplashDone = useCallback(() => {
+    try {
+      sessionStorage.setItem(POSTCARD_SEEN_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
     setShowSplash(false);
   }, []);
 
+  const scrollToExplore = () => {
+    document.getElementById('the-unseen')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <div className="min-h-screen w-full bg-[#F9F6F0]">
+    <div className="postcard-paper min-h-screen overflow-x-clip text-[#2A1A10]">
+      <TravelRouteProgress />
       {showSplash && <SplashIntro onDone={handleSplashDone} />}
 
-      <div className="grid min-h-screen w-full lg:grid-cols-[1.05fr_0.95fr]">
-        {/* Left cover panel — Deep Olive */}
-        <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#3D462B] via-[#313922] to-[#1F2416] px-7 py-8 text-[#F9F6F0] sm:px-12 sm:py-12">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full border border-white/15"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-[#C69C46]/20 blur-3xl"
-          />
+      {/* Minimal Editorial Masthead */}
+      <header className="sticky top-0 z-40 border-b border-[#3B2416]/15 bg-[#F4EBD9]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
+          <div className="flex items-center gap-3">
+            <img
+              src="/favicon.png"
+              alt="Beyond the Palace emblem"
+              className="size-9 rounded-full border border-[#B8893B]/60 bg-[#F4EBD9] object-cover"
+            />
+            <div>
+              <p className="font-display text-lg font-bold leading-none tracking-[-0.02em] text-[#3B2416]">
+                Beyond the Palace
+              </p>
+              <p className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-[#9E2B25]">
+                Mysuru Travel Journal
+              </p>
+            </div>
+          </div>
 
-          <div className="relative z-10 flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F9F6F0] backdrop-blur-sm">
-              <MapPin className="size-3.5 text-[#C69C46]" /> Mysuru, India
-            </span>
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setWelcomeOpen(true)}
-              className="pressable inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/15 px-3.5 text-[11px] font-bold text-[#F9F6F0] backdrop-blur-sm transition-colors duration-200 hover:bg-white/25"
+              className="pressable inline-flex items-center gap-1.5 border border-[#3B2416]/25 bg-[#F8F1E2] px-3 py-1.5 text-xs font-semibold text-[#3B2416] hover:border-[#B8893B]"
             >
-              <HelpCircle className="size-3.5 text-[#C69C46]" /> How it works
+              <HelpCircle className="size-3.5 text-[#9E2B25]" />
+              <span className="hidden sm:inline">How it works</span>
             </button>
+            <span className="hidden items-center gap-1 text-xs italic text-[#5C4332] md:flex">
+              <MapPin className="size-3.5 text-[#9E2B25]" /> 12.3052° N, 76.6552° E
+            </span>
           </div>
+        </div>
+      </header>
 
-          <div className="relative z-10 mt-14 lg:mt-0">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[#C69C46]">
-              Beyond The Palace
+      {/* HERO — Vintage Postcard Cover */}
+      <section className="relative mx-auto max-w-6xl px-5 pb-16 pt-10 sm:pt-14 lg:pb-24">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr]">
+          <div>
+            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#9E2B25]">
+              <span>Issue No. 01</span>
+              <span className="h-px w-8 bg-[#9E2B25]" />
+              <span>Mysuru, Karnataka</span>
             </p>
-            <h1 className="mt-3 font-display text-[50px] font-medium leading-[0.97] tracking-[-0.03em] text-white sm:text-[66px]">
-              Heritage
-              <br />
-              Explorer
+
+            <h1 className="mt-5 font-display text-[44px] font-bold leading-[1.02] tracking-[-0.025em] text-[#2A1A10] sm:text-[62px] lg:text-[68px]">
+              <SplitHeadline text="Dear Traveller, Mysuru has a secret..." />
             </h1>
-            <p className="mt-4 max-w-md text-sm leading-6 text-white/90 sm:text-base">
-              Uncover hidden gems, verified local artisans, live satellite trails, and authentic
-              provenance across Mysuru.
+
+            <p className="font-hand mt-4 text-2xl text-[#9E2B25] sm:text-3xl">
+              — turn past the palace gates &amp; linger in the quiet lanes.
             </p>
 
-            {/* Key metrics visible without interaction */}
-            <div className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-white/25 pt-5">
-              <div>
-                <p className="numeric font-display text-2xl font-semibold text-white">0%</p>
-                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white/75">
-                  Commission
-                </p>
-              </div>
-              <div>
-                <p className="font-display text-2xl font-semibold text-white">Live</p>
-                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white/75">
-                  Studio Status
-                </p>
-              </div>
-              <div>
-                <p className="font-display text-2xl font-semibold text-white">2</p>
-                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white/75">
-                  Portals
-                </p>
-              </div>
-            </div>
-          </div>
+            <p className="mt-4 max-w-xl text-lg leading-7 text-[#5C4332]">
+              An intimate field journal of old streets, home galleries, stone carvers, doll
+              museums, and living workshops — stitched together with real locations and zero
+              middlemen.
+            </p>
 
-          <div className="relative z-10 mt-10 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-white/90">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5">
-              <Satellite className="size-3 text-[#F0C259]" /> Satellite routes
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5">
-              <QrCode className="size-3 text-[#F0C259]" /> Camera QR verify
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5">
-              <ShieldCheck className="size-3 text-[#F0C259]" /> Licensed makers
-            </span>
-          </div>
-        </aside>
+            <div className="mt-8 flex flex-wrap items-center gap-5">
+              <MagneticButton>
+                <button type="button" onClick={scrollToExplore} className="stamp-btn cursor-pointer">
+                  <span>Explore</span>
+                  <ArrowDown className="size-4" />
+                </button>
+              </MagneticButton>
 
-        {/* Right Raw Silk Ivory portal selection panel */}
-        <main className="flex flex-col items-center justify-center bg-[#F9F6F0] px-6 py-10 sm:px-12">
-          <div className="w-full max-w-md">
-            <div className="mb-8">
-              <p className="font-display text-[38px] font-bold leading-none tracking-[-0.03em] text-[#3D462B]">
-                Beyond <span className="text-[#C69C46]">The Palace</span>
-              </p>
-              <h2 className="mt-5 font-display text-[28px] font-medium tracking-[-0.02em] text-[#23211D]">
-                Welcome Back
-              </h2>
-              <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#6B754E]">
-                Choose Your Portal to Enter
-              </p>
-            </div>
-
-            <div className="space-y-4">
               <Link
                 to="/traveler/login"
-                className="card-interactive group block rounded-3xl border border-[#DFD6C3] bg-[#F2EDE2] p-5 transition-colors hover:border-[#C69C46] hover:bg-white"
+                className="font-display text-sm font-semibold text-[#3B2416] underline decoration-[#B8893B] underline-offset-4 hover:text-[#9E2B25]"
               >
-                <div className="flex items-start gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#3D462B] text-[#C69C46]">
-                    <Compass className="size-6" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-2xl font-medium text-[#23211D]">
-                      Traveler Portal
-                    </h3>
-                    <p className="mt-1 text-xs leading-5 text-[#5C584E]">
-                      Discover top-rated studios, fill the Mysuru Palace trail, scan craft QR tags,
-                      and navigate live.
-                    </p>
-                  </div>
-                </div>
-                <span className="mt-4 flex min-h-12 w-full items-center justify-between rounded-full bg-[#C69C46] px-5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#23211D] transition-colors group-hover:bg-[#B88F3B]">
-                  Enter as Traveler
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-                </span>
-              </Link>
-
-              <Link
-                to="/artisan/login"
-                className="card-interactive group block rounded-3xl border border-[#DFD6C3] bg-[#F2EDE2] p-5 transition-colors hover:border-[#C69C46] hover:bg-white"
-              >
-                <div className="flex items-start gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#6B754E]/20 text-[#3D462B]">
-                    <Store className="size-6 text-[#3D462B]" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-2xl font-medium text-[#23211D]">
-                      Artisan Portal
-                    </h3>
-                    <p className="mt-1 text-xs leading-5 text-[#5C584E]">
-                      Apply with your artisan license, list artifact price ranges, manage walk-ins,
-                      and issue QR tags.
-                    </p>
-                  </div>
-                </div>
-                <span className="mt-4 flex min-h-12 w-full items-center justify-between rounded-full bg-[#3D462B] px-5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#F9F6F0] group-hover:bg-[#2F3721]">
-                  Enter as Artisan
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-                </span>
+                Open Traveler Portal →
               </Link>
             </div>
+          </div>
 
-            <p className="mt-7 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6B754E]">
-              Where travelers meet the hands that shape Mysuru
+          {/* Overlapping Vintage Postcard Collage */}
+          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+            <ParallaxFrame offset={18} className="relative z-10">
+              <div className="relative border-4 border-[#F8F1E2] bg-[#F8F1E2] p-2 shadow-lifted sm:-rotate-1">
+                <JournalPhoto
+                  src="/images/mysuru-palace-vintage.jpg"
+                  alt="Vintage view of Mysuru Palace heritage architecture"
+                  placeholderLabel="Vintage Mysuru Palace"
+                  fileHint="public/images/mysuru-palace-vintage.jpg"
+                  className="aspect-[4/3] w-full"
+                />
+                <p className="mt-2 flex items-center justify-between px-1 font-hand text-xl text-[#3B2416]">
+                  <span>Morning light near Amba Vilas</span>
+                  <span className="text-sm text-[#9E2B25]">Est. 1912</span>
+                </p>
+              </div>
+            </ParallaxFrame>
+
+            {/* Small overlapping second photograph (reduces overlap on tiny screens) */}
+            <div className="relative z-20 mt-4 flex items-start gap-3 sm:-mt-16 sm:ml-auto sm:w-[58%] sm:rotate-2">
+              <div className="w-full border-4 border-[#F8F1E2] bg-[#F8F1E2] p-1.5 shadow-lifted">
+                <JournalPhoto
+                  src="/images/devaraja-market-vintage.jpg"
+                  alt="Historic lane and flower stalls of Devaraja Market, Mysuru"
+                  placeholderLabel="Devaraja Market Lane"
+                  fileHint="public/images/devaraja-market-vintage.jpg"
+                  className="aspect-[4/3] w-full"
+                />
+                <p className="mt-1 px-1 font-hand text-lg text-[#5C4332]">
+                  Jasmine, kumkum &amp; old arcades
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3 hidden items-center justify-end gap-1 sm:flex">
+              <span className="font-hand text-xl text-[#9E2B25]">follow the old road</span>
+              <HandArrow className="rotate-6" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <PalaceArchBorder />
+
+      {/* SECTION 01 — DARK HERITAGE BROWN: THE UNSEEN */}
+      <section
+        id="the-unseen"
+        className="relative bg-[#3B2416] px-5 py-16 text-[#F4EBD9] sm:py-24"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#B8893B]/30 pb-6">
+            <div>
+              <p className="font-display text-sm font-semibold tracking-[0.26em] text-[#B8893B]">
+                01
+              </p>
+              <h2 className="mt-1 font-display text-[48px] font-bold leading-[0.95] tracking-[-0.02em] text-[#F4EBD9] sm:text-[74px]">
+                THE UNSEEN
+              </h2>
+            </div>
+            <p className="font-hand max-w-xs text-2xl text-[#B8893B]">
+              Places rarely printed on standard sightseeing brochures.
             </p>
           </div>
-        </main>
-      </div>
+
+          <div className="mt-10 grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+            <ImageReveal className="relative">
+              <JournalPhoto
+                src="/images/artisan-workshop.jpg"
+                alt="Traditional Mysuru artisan workshop carving wood and painting crafts"
+                placeholderLabel="Quiet Artisan Workshop"
+                fileHint="public/images/artisan-workshop.jpg"
+                className="aspect-[16/10] w-full border-[#B8893B]/60"
+              />
+              <span className="font-hand absolute -bottom-4 left-4 bg-[#9E2B25] px-4 py-1 text-xl text-[#F4EBD9] shadow-paper">
+                Agrahara &amp; Mandi Mohalla
+              </span>
+            </ImageReveal>
+
+            <div className="space-y-5 pt-4 lg:pl-6 lg:pt-0">
+              <p className="text-xl leading-8 text-[#F4EBD9]/90">
+                Beyond the illuminated facade sit home galleries of painted toys, stone-carving
+                doorsteps, rosewood-inlay lanes, doll museums, and quiet sandalwood archives.
+              </p>
+              <ul className="space-y-2.5 border-l-2 border-[#B8893B] pl-4 text-base text-[#F4EBD9]/80">
+                <li>• Chitralaya — traditional Mysuru toys</li>
+                <li>• Kashyapashilpa Kalanikethana — soapstone carving</li>
+                <li>• Arun Fine Arts — rosewood inlay craft</li>
+                <li>• Kala Devi Doll Museum &amp; Sandalwood Museum</li>
+              </ul>
+              <Link
+                to="/traveler/login"
+                className="inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-[#B8893B] hover:text-[#F4EBD9]"
+              >
+                Explore Hidden Gems <ArrowRight className="size-4" />
+              </Link>
+            </div>
+          </div>
+
+          <FloralMotifDivider tone="light" label="Beyond the Palace" />
+        </div>
+      </section>
+
+      {/* SECTION 02 — IVORY: THE MAKERS (PORTALS) */}
+      <section id="the-makers" className="postcard-paper px-5 py-16 text-[#2A1A10] sm:py-24">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#3B2416]/20 pb-6">
+            <div>
+              <p className="font-display text-sm font-semibold tracking-[0.26em] text-[#9E2B25]">
+                02
+              </p>
+              <h2 className="mt-1 font-display text-[48px] font-bold leading-[0.95] tracking-[-0.02em] text-[#2A1A10] sm:text-[74px]">
+                THE MAKERS
+              </h2>
+            </div>
+            <p className="font-hand max-w-xs text-2xl text-[#9E2B25]">
+              Two separate doors into the living city.
+            </p>
+          </div>
+
+          {/* Asymmetric editorial pair — NOT identical card grid */}
+          <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+            <ImageReveal className="relative border-2 border-[#3B2416]/20 bg-[#F8F1E2] p-6 shadow-lifted sm:p-8">
+              <CornerFlourish position="tl" className="absolute left-2 top-2" />
+              <CornerFlourish position="br" className="absolute bottom-2 right-2" />
+              <div className="flex items-center gap-3 text-[#9E2B25]">
+                <Compass className="size-6" />
+                <span className="font-display text-xs font-bold uppercase tracking-[0.2em]">
+                  For Travellers
+                </span>
+              </div>
+              <h3 className="mt-3 font-display text-3xl font-bold text-[#2A1A10] sm:text-4xl">
+                Traveler Portal
+              </h3>
+              <p className="mt-3 max-w-lg text-lg leading-7 text-[#5C4332]">
+                Discover verified Mysuru studios, explore the <em>Hidden Gems</em> map, drag the{' '}
+                <em>Then vs Now</em> slider, chat with our trip planner, scan provenance QRs, and
+                navigate with live location.
+              </p>
+              <div className="mt-6">
+                <MagneticButton>
+                  <Link to="/traveler/login" className="stamp-btn">
+                    Enter as Traveller <ArrowRight className="size-4" />
+                  </Link>
+                </MagneticButton>
+              </div>
+            </ImageReveal>
+
+            <ImageReveal
+              delay={0.12}
+              className="relative border border-[#B8893B]/60 bg-[#3B2416] p-6 text-[#F4EBD9] shadow-paper sm:mt-14 sm:p-7"
+            >
+              <div className="flex items-center gap-3 text-[#B8893B]">
+                <Store className="size-5" />
+                <span className="font-display text-xs font-bold uppercase tracking-[0.2em]">
+                  For Local Artists
+                </span>
+              </div>
+              <h3 className="mt-3 font-display text-2xl font-bold text-[#F4EBD9] sm:text-3xl">
+                Artisan Portal
+              </h3>
+              <p className="mt-3 text-base leading-6 text-[#F4EBD9]/80">
+                Apply with your artisan license for verification, list your artifact price range,
+                welcome walk-ins directly, and issue QR authenticity passports.
+              </p>
+              <Link
+                to="/artisan/login"
+                className="pressable mt-6 inline-flex min-h-11 items-center gap-2 border border-[#B8893B] bg-transparent px-5 font-display text-xs font-bold uppercase tracking-[0.16em] text-[#B8893B] hover:bg-[#B8893B] hover:text-[#2A1A10]"
+              >
+                Enter as Artisan <ArrowRight className="size-4" />
+              </Link>
+            </ImageReveal>
+          </div>
+        </div>
+      </section>
+
+      <PalaceArchBorder />
+
+      {/* SECTION 03 — DARK HERITAGE BROWN: THE STORIES */}
+      <footer className="bg-[#3B2416] px-5 pb-14 pt-16 text-[#F4EBD9] sm:pt-20">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#B8893B]/30 pb-6">
+            <div>
+              <p className="font-display text-sm font-semibold tracking-[0.26em] text-[#B8893B]">
+                03
+              </p>
+              <h2 className="mt-1 font-display text-[48px] font-bold leading-[0.95] tracking-[-0.02em] sm:text-[74px]">
+                THE STORIES
+              </h2>
+            </div>
+            <p className="font-hand text-2xl text-[#B8893B]">
+              Collected slowly, kept truthfully.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-8 md:grid-cols-3">
+            <div>
+              <p className="font-display text-xl font-semibold text-[#B8893B]">0% Commission</p>
+              <p className="mt-2 text-base leading-6 text-[#F4EBD9]/75">
+                Every visit, walk-in, and appreciation note connects travellers straight to the
+                studio door.
+              </p>
+            </div>
+            <div>
+              <p className="font-display text-xl font-semibold text-[#B8893B]">18 Real Places</p>
+              <p className="mt-2 text-base leading-6 text-[#F4EBD9]/75">
+                Heritage landmarks, traditional craft workshops, doll museums, and classic Mysuru
+                eateries with location QR codes.
+              </p>
+            </div>
+            <div>
+              <p className="font-display text-xl font-semibold text-[#B8893B]">Verified Origin</p>
+              <p className="mt-2 text-base leading-6 text-[#F4EBD9]/75">
+                Artisan accounts are verified with license review, and every craft passport can be
+                checked with your camera.
+              </p>
+            </div>
+          </div>
+
+          <FloralMotifDivider tone="light" label="Beyond the Palace · Mysuru" />
+          <p className="text-center text-xs uppercase tracking-[0.2em] text-[#F4EBD9]/60">
+            Written for slow mornings &amp; curious travellers
+          </p>
+        </div>
+      </footer>
 
       <WelcomePopup open={welcomeOpen} onClose={() => setWelcomeOpen(false)} />
     </div>
