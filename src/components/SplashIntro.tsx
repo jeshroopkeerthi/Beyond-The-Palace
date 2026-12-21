@@ -28,7 +28,7 @@ export function SplashIntro({ onDone }: { onDone: () => void }) {
     <div
       role="status"
       aria-label="Opening Beyond The Palace"
-      className={`fixed inset-0 z-[2000] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#5C1D24] via-[#4A171D] to-[#2B0E12] px-6 text-[#FFFAF1] transition-all duration-500 ${
+      className={`fixed inset-0 z-[2000] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#3D462B] via-[#2F3721] to-[#1D2214] px-6 text-[#F9F6F0] transition-all duration-500 ${
         exiting ? 'pointer-events-none -translate-y-3 opacity-0' : 'translate-y-0 opacity-100'
       }`}
       style={{ transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)' }}
@@ -70,7 +70,7 @@ export function SplashIntro({ onDone }: { onDone: () => void }) {
         </svg>
 
         <p
-          className="splash-rise-fast text-[10px] font-bold uppercase tracking-[0.28em] text-[#D9A73A] sm:text-[11px]"
+          className="splash-rise-fast text-[10px] font-bold uppercase tracking-[0.28em] text-[#C69C46] sm:text-[11px]"
           style={{ animationDelay: '100ms' }}
         >
           Mysuru • Heritage &amp; Makers
@@ -78,13 +78,13 @@ export function SplashIntro({ onDone }: { onDone: () => void }) {
 
         <h1 className="mt-4 font-display leading-[0.95] tracking-[-0.04em]">
           <span
-            className="splash-rise-slow block text-[52px] font-bold text-[#FFFAF1] sm:text-[76px]"
+            className="splash-rise-slow block text-[52px] font-bold text-[#F9F6F0] sm:text-[76px]"
             style={{ animationDelay: '200ms' }}
           >
             Beyond
           </span>
           <span
-            className="splash-rise-slow mt-1 block text-[44px] font-semibold italic text-[#D9A73A] sm:text-[64px]"
+            className="splash-rise-slow mt-1 block text-[44px] font-semibold italic text-[#C69C46] sm:text-[64px]"
             style={{ animationDelay: '360ms' }}
           >
             The Palace
@@ -93,7 +93,7 @@ export function SplashIntro({ onDone }: { onDone: () => void }) {
 
         <span
           aria-hidden="true"
-          className="splash-line-draw mt-5 block h-[2px] w-36 rounded-full bg-gradient-to-r from-transparent via-[#D9A73A] to-transparent sm:w-48"
+          className="splash-line-draw mt-5 block h-[2px] w-36 rounded-full bg-gradient-to-r from-transparent via-[#C69C46] to-transparent sm:w-48"
         />
 
         <p

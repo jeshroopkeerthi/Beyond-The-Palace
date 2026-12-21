@@ -33,15 +33,15 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen w-full bg-[#FFFAF1] lg:grid-cols-[1.05fr_0.95fr]">
-      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#EDE9DE] via-[#9D988E] to-[#4A4742] px-7 py-8 text-white sm:px-12 sm:py-12">
+    <div className="grid min-h-screen w-full bg-[#F9F6F0] lg:grid-cols-[1.05fr_0.95fr]">
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#3D462B] via-[#313922] to-[#1F2416] px-7 py-8 text-[#F9F6F0] sm:px-12 sm:py-12">
         <div className="relative z-10">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#F0C259]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#C69C46]">
             <ShieldCheck className="size-3.5" /> Internal Operations
           </span>
         </div>
         <div className="relative z-10 mt-14 lg:mt-0">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[#D9A73A]">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[#C69C46]">
             Beyond The Palace
           </p>
           <h1 className="mt-3 font-display text-[46px] font-medium leading-[0.98] tracking-[-0.03em] text-white sm:text-[60px]">
@@ -59,16 +59,16 @@ export function AdminLoginPage() {
         </p>
       </aside>
 
-      <main className="flex items-center justify-center bg-[#FFFAF1] px-6 py-10 sm:px-12">
+      <main className="flex items-center justify-center bg-[#F9F6F0] px-6 py-10 sm:px-12">
         <div className="w-full max-w-sm">
           <div className="mb-8">
-            <p className="font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-[#0F1115]">
-              Beyond <span className="text-[#C9982E]">The Palace</span>
+            <p className="font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-[#3D462B]">
+              Beyond <span className="text-[#C69C46]">The Palace</span>
             </p>
-            <h2 className="mt-5 font-display text-[26px] font-medium text-[#0F1115]">
+            <h2 className="mt-5 font-display text-[26px] font-medium text-[#23211D]">
               Admin Sign In
             </h2>
-            <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#5C6370]">
+            <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#6B754E]">
               Access Operations Console
             </p>
           </div>
@@ -131,7 +131,7 @@ export function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading || !isConfigured}
-              className="pressable mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#050505] text-[12px] font-extrabold uppercase tracking-[0.2em] text-white shadow-lifted transition-colors duration-200 hover:bg-[#1E2026] disabled:opacity-60"
+              className="pressable mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#3D462B] text-[12px] font-extrabold uppercase tracking-[0.2em] text-[#F9F6F0] shadow-lifted transition-colors duration-200 hover:bg-[#2F3721] disabled:opacity-60"
             >
               {loading && <LoaderCircle className="size-4 animate-spin" />}
               Enter Console

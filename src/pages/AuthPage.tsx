@@ -152,33 +152,33 @@ export function AuthPage({ portal }: { portal: Portal }) {
   };
 
   return (
-    <div className="grid min-h-screen w-full bg-[#FFFAF1] lg:grid-cols-[1.05fr_0.95fr]">
-      {/* Left cover / editorial gradient panel matching reference screenshot */}
-      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#EDE9DE] via-[#9D988E] to-[#5E5B55] px-7 py-8 text-white sm:px-12 sm:py-12">
+    <div className="grid min-h-screen w-full bg-[#F9F6F0] lg:grid-cols-[1.05fr_0.95fr]">
+      {/* Left cover panel — Deep Olive */}
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#3D462B] via-[#313922] to-[#1F2416] px-7 py-8 text-[#F9F6F0] sm:px-12 sm:py-12">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full border border-white/15"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-[#C9982E]/15 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-[#C69C46]/20 blur-3xl"
         />
 
         <div className="relative z-10 flex items-center justify-between">
           <Link
             to="/"
-            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/15 px-3.5 text-[11px] font-bold text-[#0F1115] backdrop-blur-sm transition-colors duration-200 hover:bg-white/25"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/15 px-3.5 text-[11px] font-bold text-[#F9F6F0] backdrop-blur-sm transition-colors duration-200 hover:bg-white/25"
           >
             <ArrowLeft className="size-3.5" /> Portal selection
           </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
-            {isTraveler ? <Compass className="size-3.5 text-[#F0C259]" /> : <Store className="size-3.5 text-[#F0C259]" />}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F9F6F0] backdrop-blur-sm">
+            {isTraveler ? <Compass className="size-3.5 text-[#C69C46]" /> : <Store className="size-3.5 text-[#C69C46]" />}
             {isTraveler ? 'Traveler' : 'Artisan'}
           </span>
         </div>
 
         <div className="relative z-10 mt-14 lg:mt-0">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[#D9A73A]">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[#C69C46]">
             Beyond The Palace
           </p>
           <h1 className="mt-3 font-display text-[48px] font-medium leading-[0.98] tracking-[-0.03em] text-white sm:text-[62px]">
@@ -225,17 +225,17 @@ export function AuthPage({ portal }: { portal: Portal }) {
         </div>
       </aside>
 
-      {/* Right clean warm-ivory login panel matching reference screenshot */}
-      <main className="flex flex-col items-center justify-center bg-[#FFFAF1] px-6 py-10 sm:px-12">
+      {/* Right Raw Silk Ivory login panel */}
+      <main className="flex flex-col items-center justify-center bg-[#F9F6F0] px-6 py-10 sm:px-12">
         <div className="w-full max-w-sm">
           <div className="mb-8">
-            <p className="font-display text-[36px] font-bold leading-none tracking-[-0.03em] text-[#0F1115]">
-              Beyond <span className="text-[#C9982E]">The Palace</span>
+            <p className="font-display text-[36px] font-bold leading-none tracking-[-0.03em] text-[#3D462B]">
+              Beyond <span className="text-[#C69C46]">The Palace</span>
             </p>
-            <h2 className="mt-5 font-display text-[28px] font-medium tracking-[-0.02em] text-[#0F1115]">
+            <h2 className="mt-5 font-display text-[28px] font-medium tracking-[-0.02em] text-[#23211D]">
               {isSignUp ? (isArtisan ? 'Apply as Artisan' : 'Create Account') : 'Welcome Back'}
             </h2>
-            <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#5C6370]">
+            <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#6B754E]">
               {isTraveler ? 'Access the Heritage Core' : 'Access the Artisan Core'}
             </p>
           </div>
@@ -418,7 +418,7 @@ export function AuthPage({ portal }: { portal: Portal }) {
             <button
               disabled={loading || !isConfigured}
               type="submit"
-              className="pressable mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#050505] text-[12px] font-extrabold uppercase tracking-[0.2em] text-white shadow-lifted transition-colors duration-200 hover:bg-[#1E2026] disabled:opacity-60"
+              className="pressable mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#3D462B] text-[12px] font-extrabold uppercase tracking-[0.2em] text-[#F9F6F0] shadow-lifted transition-colors duration-200 hover:bg-[#2F3721] disabled:opacity-60"
             >
               {loading && <LoaderCircle className="size-4 animate-spin" />}
               {isSignUp

@@ -211,13 +211,13 @@ export function TripPlannerChatbot() {
 
   return (
     <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-paper">
-      <div className="flex items-center justify-between border-b border-border/80 bg-[#0F1115] px-5 py-4 text-white">
+      <div className="flex items-center justify-between border-b border-border/80 bg-[#3D462B] px-5 py-4 text-[#F9F6F0]">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-2xl bg-[#C9982E]/20 text-[#F0C259]">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-[#C69C46]/25 text-[#C69C46]">
             <Bot className="size-5" />
           </span>
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#D9A73A]">
+            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#C69C46]">
               Live Trip Assistant
             </p>
             <h2 className="font-display text-lg font-medium leading-tight">
@@ -225,7 +225,7 @@ export function TripPlannerChatbot() {
             </h2>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-[#F0C259]">
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-[#C69C46]">
           <Sparkles className="size-3" /> {spots.length} places
         </span>
       </div>
@@ -233,7 +233,7 @@ export function TripPlannerChatbot() {
       {/* Messages */}
       <div
         ref={listRef}
-        className="hide-scrollbar max-h-80 space-y-3 overflow-y-auto bg-[#FFFAF1] p-4"
+        className="hide-scrollbar max-h-80 space-y-3 overflow-y-auto bg-[#F9F6F0] p-4"
       >
         {messages.map((msg) => (
           <div
@@ -307,7 +307,7 @@ export function TripPlannerChatbot() {
         <button
           type="submit"
           aria-label="Send message"
-          className="pressable flex size-11 shrink-0 items-center justify-center rounded-full bg-[#0F1115] text-white"
+          className="pressable flex size-11 shrink-0 items-center justify-center rounded-full bg-[#3D462B] text-[#F9F6F0] hover:bg-[#2F3721]"
         >
           <Send className="size-4" />
         </button>
