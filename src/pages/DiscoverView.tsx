@@ -255,18 +255,21 @@ export function DiscoverView() {
               type="button"
               aria-pressed={filter === opt.id}
               onClick={() => setFilter(opt.id)}
-              className={`pressable flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[11px] font-bold ${
+              className={`pressable flex min-h-11 shrink-0 items-center gap-2 rounded-full border-2 px-4 text-[11px] font-bold transition-all duration-200 ${
                 filter === opt.id
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                  ? 'border-[#B8893B] bg-[#3B2416] text-[#F4EBD9] shadow-paper'
+                  : 'border-[#D4C3A4] bg-[#F8F1E2] text-[#5C4332] hover:border-[#B8893B] hover:text-[#2A1A10]'
               }`}
             >
               {opt.liveDot && (
                 <span
                   className={`size-2 rounded-full ${
-                    filter === opt.id ? 'bg-live-foreground' : 'pulse-live bg-live'
+                    filter === opt.id ? 'bg-[#B8893B]' : 'pulse-live bg-live'
                   }`}
                 />
+              )}
+              {filter === opt.id && !opt.liveDot && (
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-[#B8893B]" />
               )}
               {opt.label}
             </button>

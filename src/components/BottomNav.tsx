@@ -30,14 +30,20 @@ function NavButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`pressable flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[9px] font-bold ${
+      className={`pressable relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[9px] font-bold transition-all duration-200 ${
         active
-          ? 'text-primary'
-          : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+          ? 'bg-[#3B2416] text-[#F4EBD9] shadow-paper ring-1 ring-[#B8893B]'
+          : 'text-[#5C4332] hover:bg-[#E8DAC0] hover:text-[#2A1A10]'
       }`}
     >
       {icon}
-      <span>{label}</span>
+      <span className={active ? 'text-[#F4EBD9] font-extrabold' : ''}>{label}</span>
+      {active && (
+        <span
+          aria-hidden="true"
+          className="absolute bottom-1 h-1 w-4 rounded-full bg-[#B8893B]"
+        />
+      )}
     </button>
   );
 }

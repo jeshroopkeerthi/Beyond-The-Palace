@@ -30,10 +30,10 @@ export function PortalHeader({ portal }: { portal: Portal }) {
               type="button"
               onClick={() => setActiveTab('passes')}
               aria-pressed={activeTab === 'passes'}
-              className={`pressable flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold shadow-paper ${
+              className={`pressable flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border-2 px-3.5 text-[11px] font-bold shadow-paper transition-all duration-200 ${
                 activeTab === 'passes'
-                  ? 'border-[#211A16] bg-[#211A16] text-[#F3EBDD]'
-                  : 'border-border bg-card text-primary'
+                  ? 'border-[#B8893B] bg-[#3B2416] text-[#F4EBD9]'
+                  : 'border-border bg-card text-primary hover:border-[#B8893B]'
               }`}
             >
               <BookOpen className="size-3.5" />
