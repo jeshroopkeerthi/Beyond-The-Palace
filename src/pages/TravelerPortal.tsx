@@ -44,7 +44,7 @@ export function TravelerPortal() {
         </p>
         <p className="mt-4 font-display text-xs uppercase tracking-[0.2em] text-[#F4EBD9]/75">
           Four minds, one living city — crafted by{' '}
-          <span className="font-bold text-[#B8893B]">Theformula</span>
+          <span className="font-bold text-[#B8893B]">The4mula</span>
         </p>
       </footer>
       <BottomNav portal="traveler" />

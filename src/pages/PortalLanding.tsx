@@ -364,7 +364,7 @@ export function PortalLanding() {
           <p className="mt-3 text-center font-hand text-xl text-[#B8893B]">
             Stitched together with stories &amp; code — made by{' '}
             <span className="font-display text-base font-bold not-italic tracking-[0.08em] text-[#F4EBD9]">
-              Theformula
+              The4mula
             </span>
           </p>
         </div>
