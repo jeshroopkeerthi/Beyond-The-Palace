@@ -1,5 +1,6 @@
 import {
   motion,
+  useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -129,15 +130,19 @@ export function ParallaxFrame({
 export function MagneticButton({
   children,
   className = '',
-  strength = 0.2,
+  strength = 0.22,
 }: {
   children: ReactNode;
   className?: string;
   strength?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
   const [enabled, setEnabled] = useState(false);
+
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, { stiffness: 280, damping: 18, mass: 0.45 });
+  const y = useSpring(rawY, { stiffness: 280, damping: 18, mass: 0.45 });
 
   useEffect(() => {
     const canHover =
@@ -151,25 +156,100 @@ export function MagneticButton({
     const rect = ref.current.getBoundingClientRect();
     const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
     const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
-    setPos({ x: Math.max(-7, Math.min(7, dx)), y: Math.max(-6, Math.min(6, dy)) });
+    rawX.set(Math.max(-9, Math.min(9, dx)));
+    rawY.set(Math.max(-7, Math.min(7, dy)));
   };
 
+  const handleLeave = () => {
+    rawX.set(0);
+    rawY.set(0);
+  };
+
+  if (!enabled) {
+    return <div className={`inline-block ${className}`}>{children}</div>;
+  }
+
   return (
-    <div
+    <motion.div
       ref={ref}
       onMouseMove={handleMove}
-      onMouseLeave={() => setPos({ x: 0, y: 0 })}
+      onMouseLeave={handleLeave}
+      style={{ x, y }}
       className={`inline-block ${className}`}
-      style={
-        enabled
-          ? {
-              transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
-              transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
-            }
-          : undefined
-      }
     >
       {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Subtle 3D tilt + glossy glare reflection for featured showcase cards.
+ * Automatically disabled on touch devices and when prefers-reduced-motion is set.
+ */
+export function TiltGlareCard({
+  children,
+  className = '',
+  maxTilt = 4.5,
+}: {
+  children: ReactNode;
+  className?: string;
+  maxTilt?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [glare, setGlare] = useState({ x: 50, y: 50, active: false });
+
+  const rawRotX = useMotionValue(0);
+  const rawRotY = useMotionValue(0);
+  const rotateX = useSpring(rawRotX, { stiffness: 260, damping: 22, mass: 0.5 });
+  const rotateY = useSpring(rawRotY, { stiffness: 260, damping: 22, mass: 0.5 });
+
+  useEffect(() => {
+    const canHover =
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setEnabled(canHover);
+  }, []);
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!enabled || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    rawRotY.set((px - 0.5) * maxTilt * 2);
+    rawRotX.set((0.5 - py) * maxTilt * 2);
+    setGlare({ x: px * 100, y: py * 100, active: true });
+  };
+
+  const handleLeave = () => {
+    rawRotX.set(0);
+    rawRotY.set(0);
+    setGlare((g) => ({ ...g, active: false }));
+  };
+
+  if (!enabled) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div style={{ perspective: '950px' }} className={className}>
+      <motion.div
+        ref={ref}
+        onMouseMove={handleMove}
+        onMouseLeave={handleLeave}
+        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        className="relative h-full w-full"
+      >
+        {children}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-200"
+          style={{
+            opacity: glare.active ? 1 : 0,
+            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(255, 248, 232, 0.24) 0%, rgba(184, 137, 59, 0.08) 30%, transparent 65%)`,
+          }}
+        />
+      </motion.div>
     </div>
   );
 }

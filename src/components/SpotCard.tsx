@@ -3,6 +3,7 @@ import { useAppState } from '../context/AppStateContext';
 import { formatINR, formatStatus } from '../lib/format';
 import type { Spot } from '../types';
 import { CraftArt } from './CraftArt';
+import { TiltGlareCard } from './EditorialMotion';
 
 export function SpotCard({ spot }: { spot: Spot }) {
   const { selectedSpotId, setSelectedSpotId, openStory, trailIds, toggleTrailStop, getSpotRating } =
@@ -12,13 +13,17 @@ export function SpotCard({ spot }: { spot: Spot }) {
   const rating = getSpotRating(spot.id);
 
   return (
-    <article
-      data-spot-card={spot.id}
-      onClick={() => setSelectedSpotId(spot.id)}
-      className={`card-interactive group w-[84vw] max-w-[340px] shrink-0 snap-center cursor-pointer overflow-hidden rounded-3xl border bg-card sm:w-[330px] ${
-        isSelected ? 'border-primary shadow-lifted' : 'border-border shadow-paper'
-      }`}
+    <TiltGlareCard
+      maxTilt={3.5}
+      className="w-[84vw] max-w-[340px] shrink-0 snap-center sm:w-[330px]"
     >
+      <article
+        data-spot-card={spot.id}
+        onClick={() => setSelectedSpotId(spot.id)}
+        className={`group h-full cursor-pointer overflow-hidden rounded-3xl border bg-card transition-all duration-200 ${
+          isSelected ? 'border-primary shadow-lifted' : 'border-border shadow-paper'
+        }`}
+      >
       <div className="relative overflow-hidden">
         <CraftArt
           kind={spot.art}
@@ -132,6 +137,7 @@ export function SpotCard({ spot }: { spot: Spot }) {
             : '₹0 platform fee · direct to host'}
         </div>
       </div>
-    </article>
+      </article>
+    </TiltGlareCard>
   );
 }

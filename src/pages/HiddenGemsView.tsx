@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Dice5, MapPin, Newspaper, Plus, Sparkles, X } from 'lucide-react';
 import { useState } from 'react';
-import { ImageReveal, MagneticButton } from '../components/EditorialMotion';
+import { ImageReveal, MagneticButton, TiltGlareCard } from '../components/EditorialMotion';
 import { FloralMotifDivider, PalaceArchBorder } from '../components/HeritageOrnaments';
 import { HiddenMysuruMap } from '../components/HiddenMysuruMap';
 import { JournalPhoto } from '../components/JournalPhoto';
@@ -88,38 +88,41 @@ export function HiddenGemsView() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="relative border-2 border-[#B8893B] bg-[#F8F1E2] p-6 shadow-lifted"
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
-            <button
-              type="button"
-              onClick={() => setRandomGem(null)}
-              aria-label="Close random discovery"
-              className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-[#EFE3CC] text-[#2A1A10]"
-            >
-              <X className="size-4" />
-            </button>
-            <p className="font-hand text-xl text-[#9E2B25]">A surprise postcard for you...</p>
-            <h2 className="mt-1 font-display text-3xl font-bold text-[#2A1A10]">
-              {randomGem.name}
-            </h2>
-            <p className="mt-2 text-base leading-6 text-[#5C4332]">{randomGem.story}</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => handleOpenGem(randomGem)}
-                className="inline-flex min-h-10 items-center gap-1.5 bg-[#3B2416] px-5 font-display text-xs font-bold uppercase tracking-[0.14em] text-[#F4EBD9]"
-              >
-                Explore &amp; QR <ArrowRight className="size-3.5 text-[#B8893B]" />
-              </button>
-              <button
-                type="button"
-                onClick={handleRandomDiscovery}
-                className="inline-flex min-h-10 items-center gap-1.5 border border-[#B8893B] px-4 font-display text-xs font-bold uppercase tracking-[0.14em] text-[#2A1A10]"
-              >
-                <Dice5 className="size-3.5" /> Another place
-              </button>
-            </div>
+            <TiltGlareCard maxTilt={4}>
+              <div className="relative border-2 border-[#B8893B] bg-[#F8F1E2] p-6 shadow-lifted">
+                <button
+                  type="button"
+                  onClick={() => setRandomGem(null)}
+                  aria-label="Close random discovery"
+                  className="pressable absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-[#EFE3CC] text-[#2A1A10]"
+                >
+                  <X className="size-4" />
+                </button>
+                <p className="font-hand text-xl text-[#9E2B25]">A surprise postcard for you...</p>
+                <h2 className="mt-1 font-display text-3xl font-bold text-[#2A1A10]">
+                  {randomGem.name}
+                </h2>
+                <p className="mt-2 text-base leading-6 text-[#5C4332]">{randomGem.story}</p>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenGem(randomGem)}
+                    className="squish-btn inline-flex min-h-10 items-center gap-1.5 bg-[#3B2416] px-5 font-display text-xs font-bold uppercase tracking-[0.14em] text-[#F4EBD9]"
+                  >
+                    Explore &amp; QR <ArrowRight className="size-3.5 text-[#B8893B]" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRandomDiscovery}
+                    className="squish-btn inline-flex min-h-10 items-center gap-1.5 border border-[#B8893B] px-4 font-display text-xs font-bold uppercase tracking-[0.14em] text-[#2A1A10]"
+                  >
+                    <Dice5 className="size-3.5" /> Another place
+                  </button>
+                </div>
+              </div>
+            </TiltGlareCard>
           </motion.div>
         )}
       </AnimatePresence>

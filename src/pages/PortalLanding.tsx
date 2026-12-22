@@ -6,6 +6,7 @@ import {
   MagneticButton,
   ParallaxFrame,
   SplitHeadline,
+  TiltGlareCard,
   TravelRouteProgress,
 } from '../components/EditorialMotion';
 import {
@@ -245,30 +246,34 @@ export function PortalLanding() {
 
           {/* Asymmetric editorial pair — NOT identical card grid */}
           <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-            <ImageReveal className="relative border-2 border-[#3B2416]/20 bg-[#F8F1E2] p-6 shadow-lifted sm:p-8">
-              <CornerFlourish position="tl" className="absolute left-2 top-2" />
-              <CornerFlourish position="br" className="absolute bottom-2 right-2" />
-              <div className="flex items-center gap-3 text-[#9E2B25]">
-                <Compass className="size-6" />
-                <span className="font-display text-xs font-bold uppercase tracking-[0.2em]">
-                  For Travellers
-                </span>
-              </div>
-              <h3 className="mt-3 font-display text-3xl font-bold text-[#2A1A10] sm:text-4xl">
-                Traveler Portal
-              </h3>
-              <p className="mt-3 max-w-lg text-lg leading-7 text-[#5C4332]">
-                Discover verified Mysuru studios, explore the <em>Hidden Gems</em> map, drag the{' '}
-                <em>Then vs Now</em> slider, chat with our trip planner, scan provenance QRs, and
-                navigate with live location.
-              </p>
-              <div className="mt-6">
-                <MagneticButton>
-                  <Link to="/traveler/login" className="stamp-btn">
-                    Enter as Traveller <ArrowRight className="size-4" />
-                  </Link>
-                </MagneticButton>
-              </div>
+            <ImageReveal className="relative">
+              <TiltGlareCard maxTilt={4}>
+                <div className="relative border-2 border-[#3B2416]/20 bg-[#F8F1E2] p-6 shadow-lifted sm:p-8">
+                  <CornerFlourish position="tl" className="absolute left-2 top-2" />
+                  <CornerFlourish position="br" className="absolute bottom-2 right-2" />
+                  <div className="flex items-center gap-3 text-[#9E2B25]">
+                    <Compass className="size-6" />
+                    <span className="font-display text-xs font-bold uppercase tracking-[0.2em]">
+                      For Travellers
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-display text-3xl font-bold text-[#2A1A10] sm:text-4xl">
+                    Traveler Portal
+                  </h3>
+                  <p className="mt-3 max-w-lg text-lg leading-7 text-[#5C4332]">
+                    Discover verified Mysuru studios, explore the <em>Hidden Gems</em> map, drag the{' '}
+                    <em>Then vs Now</em> slider, chat with our trip planner, scan provenance QRs, and
+                    navigate with live location.
+                  </p>
+                  <div className="mt-6">
+                    <MagneticButton>
+                      <Link to="/traveler/login" className="stamp-btn squish-btn">
+                        Enter as Traveller <ArrowRight className="size-4" />
+                      </Link>
+                    </MagneticButton>
+                  </div>
+                </div>
+              </TiltGlareCard>
             </ImageReveal>
 
             <ImageReveal
