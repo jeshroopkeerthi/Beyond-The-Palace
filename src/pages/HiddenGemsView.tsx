@@ -5,7 +5,6 @@ import { ImageReveal, MagneticButton, TiltGlareCard } from '../components/Editor
 import { FloralMotifDivider, PalaceArchBorder } from '../components/HeritageOrnaments';
 import { HiddenMysuruMap } from '../components/HiddenMysuruMap';
 import { JournalPhoto } from '../components/JournalPhoto';
-import { ThenVsNowSlider } from '../components/ThenVsNowSlider';
 import { useAppState } from '../context/AppStateContext';
 import {
   CHRONICLE_DISPATCHES,
@@ -214,9 +213,6 @@ export function HiddenGemsView() {
       </section>
 
       <PalaceArchBorder />
-
-      {/* Then vs Now Visual Slider */}
-      <ThenVsNowSlider />
 
       {/* THE STORIES — Vintage Newspaper Mysuru Chronicle */}
       <ImageReveal className="border border-[#3B2416]/30 bg-[#F8F1E2] p-6 shadow-paper sm:p-8">

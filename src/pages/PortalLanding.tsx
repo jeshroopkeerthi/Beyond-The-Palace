@@ -348,8 +348,14 @@ export function PortalLanding() {
           </div>
 
           <FloralMotifDivider tone="light" label="Beyond the Palace · Mysuru" />
-          <p className="text-center text-xs uppercase tracking-[0.2em] text-[#F4EBD9]/60">
+          <p className="text-center text-xs uppercase tracking-[0.2em] text-[#F4EBD9]/65">
             Written for slow mornings &amp; curious travellers
+          </p>
+          <p className="mt-3 text-center font-hand text-xl text-[#B8893B]">
+            Stitched together with stories &amp; code — made by{' '}
+            <span className="font-display text-base font-bold not-italic tracking-[0.08em] text-[#F4EBD9]">
+              The4mulas
+            </span>
           </p>
         </div>
       </footer>

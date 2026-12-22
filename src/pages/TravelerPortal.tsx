@@ -42,6 +42,10 @@ export function TravelerPortal() {
         <p className="mt-2 font-hand text-xl text-[#B8893B]">
           Written on ivory paper, kept for slow journeys.
         </p>
+        <p className="mt-4 font-display text-xs uppercase tracking-[0.2em] text-[#F4EBD9]/75">
+          Four minds, one living city — crafted by{' '}
+          <span className="font-bold text-[#B8893B]">The4mulas</span>
+        </p>
       </footer>
       <BottomNav portal="traveler" />
       <StoryDrawer />
