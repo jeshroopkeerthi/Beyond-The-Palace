@@ -2,6 +2,8 @@ import {
   AlertCircle,
   ArrowRight,
   BadgeCheck,
+  ChevronLeft,
+  ChevronRight,
   HeartHandshake,
   LoaderCircle,
   Search,
@@ -46,6 +48,11 @@ export function DiscoverView() {
   const [maxBudget, setMaxBudget] = useState(10000);
   const [showAlert, setShowAlert] = useState(true);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const filterRowRef = useRef<HTMLDivElement>(null);
+
+  const scrollContainer = (ref: React.RefObject<HTMLDivElement | null>, delta: number) => {
+    ref.current?.scrollBy({ left: delta, behavior: 'smooth' });
+  };
 
   const visibleSpots = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -244,11 +251,21 @@ export function DiscoverView() {
           </div>
         )}
 
-        <div
-          className="hide-scrollbar flex gap-2 overflow-x-auto"
-          role="group"
-          aria-label="Filter discoveries"
-        >
+        <div className="relative flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => scrollContainer(filterRowRef, -180)}
+            aria-label="Scroll filters left"
+            className="squish-btn flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-primary shadow-paper hover:border-[#B8893B]"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+          <div
+            ref={filterRowRef}
+            className="hide-scrollbar flex flex-1 gap-2 overflow-x-auto"
+            role="group"
+            aria-label="Filter discoveries"
+          >
           {FILTER_OPTIONS.map((opt) => (
             <button
               key={opt.id}
@@ -274,6 +291,15 @@ export function DiscoverView() {
               {opt.label}
             </button>
           ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => scrollContainer(filterRowRef, 180)}
+            aria-label="Scroll filters right"
+            className="squish-btn flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-primary shadow-paper hover:border-[#B8893B]"
+          >
+            <ChevronRight className="size-4" />
+          </button>
         </div>
       </div>
 
@@ -283,14 +309,36 @@ export function DiscoverView() {
             <MysuruMap visibleSpots={visibleSpots} />
           </div>
 
-          <div className="mb-3 mt-6 flex items-end justify-between">
+          <div className="mb-3 mt-6 flex items-end justify-between gap-2">
             <div>
               <p className="section-kicker">Crafted around you</p>
               <h2 className="mt-1 font-display text-2xl font-semibold">Open doors nearby</h2>
             </div>
-            <span className="numeric pb-0.5 text-[11px] font-bold text-muted-foreground">
-              {visibleSpots.length} {visibleSpots.length === 1 ? 'gem' : 'gems'}
-            </span>
+            <div className="flex items-center gap-2 pb-0.5">
+              <span className="numeric text-[11px] font-bold text-muted-foreground">
+                {visibleSpots.length} {visibleSpots.length === 1 ? 'gem' : 'gems'}
+              </span>
+              {visibleSpots.length > 1 && (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => scrollContainer(carouselRef, -340)}
+                    aria-label="Scroll studios left"
+                    className="squish-btn flex size-8 items-center justify-center rounded-full border border-[#B8893B]/60 bg-card text-primary shadow-paper hover:bg-[#3B2416] hover:text-[#F4EBD9]"
+                  >
+                    <ChevronLeft className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollContainer(carouselRef, 340)}
+                    aria-label="Scroll studios right"
+                    className="squish-btn flex size-8 items-center justify-center rounded-full border border-[#B8893B]/60 bg-card text-primary shadow-paper hover:bg-[#3B2416] hover:text-[#F4EBD9]"
+                  >
+                    <ChevronRight className="size-4" />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           {dataLoading ? (

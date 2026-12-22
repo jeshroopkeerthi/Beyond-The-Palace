@@ -2,6 +2,7 @@ import {
   BadgeCheck,
   Camera,
   CameraOff,
+  ExternalLink,
   HeartHandshake,
   Hourglass,
   MapPin,
@@ -17,7 +18,8 @@ import jsQR from 'jsqr';
 import { QRCodeSVG } from 'qrcode.react';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useAppState } from '../context/AppStateContext';
-import type { CraftPassport } from '../types';
+import { haversineMeters } from '../lib/routing';
+import type { CraftPassport, Spot } from '../types';
 import { SheetModal } from './SheetModal';
 
 interface BarcodeDetectorLike {
@@ -31,9 +33,10 @@ declare global {
 }
 
 export function QrScannerModal() {
-  const { scannerOpen, setScannerOpen, crafts, tipCraft } = useAppState();
+  const { scannerOpen, setScannerOpen, crafts, spots, tipCraft } = useAppState();
   const [mode, setMode] = useState<'choose' | 'scanning' | 'result'>('choose');
   const [scanned, setScanned] = useState<CraftPassport | null>(null);
+  const [matchedSpot, setMatchedSpot] = useState<Spot | null>(null);
   const [query, setQuery] = useState('');
   const [lookupError, setLookupError] = useState('');
   const [cameraActive, setCameraActive] = useState(false);
@@ -67,31 +70,61 @@ export function QrScannerModal() {
   }, []);
 
   const matchCraftValue = useCallback(
-    (rawValue: string): CraftPassport | undefined => {
-      const q = rawValue.trim().toLowerCase();
+    (rawValue: string): { craft?: CraftPassport; spot?: Spot } | undefined => {
+      const cleaned = rawValue.trim();
+      const q = cleaned.toLowerCase();
       if (!q) return undefined;
-      return crafts.find(
+
+      // 1. Direct certification ID or craft passport match
+      const directCraft = crafts.find(
         (c) =>
           c.certificationId.toLowerCase() === q ||
           c.id.toLowerCase() === q ||
           `btp:verify:${c.certificationId}:${c.id}`.toLowerCase() === q,
       );
+      if (directCraft) {
+        return { craft: directCraft, spot: spots.find((s) => s.id === directCraft.spotId) };
+      }
+
+      // 2. Match Google Maps Location QR codes (e.g. ?query=12.3052,76.6552 or raw lat,lng)
+      const coordMatch = cleaned.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+      if (coordMatch) {
+        const lat = Number(coordMatch[1]);
+        const lng = Number(coordMatch[2]);
+        if (Number.isFinite(lat) && Number.isFinite(lng)) {
+          let nearest: Spot | undefined;
+          let minDist = Infinity;
+          for (const s of spots) {
+            const d = haversineMeters({ lat, lng }, s.geo);
+            if (d < minDist) {
+              minDist = d;
+              nearest = s;
+            }
+          }
+          if (nearest && minDist <= 250) {
+            const linkedCraft = crafts.find((c) => c.spotId === nearest!.id);
+            return { spot: nearest, craft: linkedCraft };
+          }
+        }
+      }
+      return undefined;
     },
-    [crafts],
+    [crafts, spots],
   );
 
   const startScan = useCallback(
-    (craft: CraftPassport) => {
+    (craft: CraftPassport, spot?: Spot) => {
       stopCamera();
       setLookupError('');
       setCameraError('');
+      setMatchedSpot(spot ?? spots.find((s) => s.id === craft.spotId) ?? null);
       setMode('scanning');
       timerRef.current = window.setTimeout(() => {
         setScanned(craft);
         setMode('result');
       }, 550);
     },
-    [stopCamera],
+    [spots, stopCamera],
   );
 
   const startCamera = useCallback(
@@ -145,8 +178,25 @@ export function QrScannerModal() {
           const cleaned = raw.trim();
           if (!cleaned) return false;
           const found = matchCraftValue(cleaned);
-          if (found) {
-            startScan(found);
+          if (found?.craft) {
+            startScan(found.craft, found.spot);
+            return true;
+          }
+          if (found?.spot) {
+            stopCamera();
+            setMatchedSpot(found.spot);
+            setScanned({
+              id: found.spot.id,
+              spotId: found.spot.id,
+              artisanUserId: found.spot.artisanUserId,
+              itemName: `${found.spot.name} — Verified Location`,
+              artisan: found.spot.artisan,
+              neighborhood: found.spot.neighborhood,
+              certificationId: found.spot.certificationId || 'PIN-VERIFIED',
+              materials: found.spot.materials,
+              hours: found.spot.hours,
+            });
+            setMode('result');
             return true;
           }
           const now = Date.now();
@@ -257,16 +307,34 @@ export function QrScannerModal() {
     const q = query.trim();
     if (!q) return;
     const match = matchCraftValue(q);
-    if (!match) {
-      setLookupError(
-        'Hmm, this seal isn’t in our royal ledger yet! We couldn’t find this QR in the Beyond the Palace registry.',
-      );
+    if (match?.craft) {
+      startScan(match.craft, match.spot);
       return;
     }
-    startScan(match);
+    if (match?.spot) {
+      setMatchedSpot(match.spot);
+      setScanned({
+        id: match.spot.id,
+        spotId: match.spot.id,
+        artisanUserId: match.spot.artisanUserId,
+        itemName: `${match.spot.name} — Verified Location`,
+        artisan: match.spot.artisan,
+        neighborhood: match.spot.neighborhood,
+        certificationId: match.spot.certificationId || 'PIN-VERIFIED',
+        materials: match.spot.materials,
+        hours: match.spot.hours,
+      });
+      setMode('result');
+      return;
+    }
+    setLookupError(
+      'Hmm, this seal isn’t in our royal ledger yet! We couldn’t find this QR in the Beyond the Palace registry.',
+    );
   };
 
   const activeCraft = scanned ? (crafts.find((c) => c.id === scanned.id) ?? scanned) : null;
+  const activeSpot =
+    matchedSpot ?? (activeCraft ? spots.find((s) => s.id === activeCraft.spotId) ?? null : null);
 
   return (
     <SheetModal
@@ -325,6 +393,21 @@ export function QrScannerModal() {
                     <dd className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
                       <MapPin className="size-3" /> {activeCraft.neighborhood}, Mysuru
                     </dd>
+                    {activeSpot && (
+                      <div className="mt-2 space-y-1.5">
+                        <dd className="numeric text-[10px] font-bold text-[#9E2B25]">
+                          {activeSpot.geo.lat.toFixed(6)}° N, {activeSpot.geo.lng.toFixed(6)}° E
+                        </dd>
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${activeSpot.geo.lat},${activeSpot.geo.lng}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[#B8893B] bg-card px-3 text-[10px] font-bold text-primary hover:bg-[#3B2416] hover:text-[#F4EBD9]"
+                        >
+                          <ExternalLink className="size-3" /> Open exact pin in Maps
+                        </a>
+                      </div>
+                    )}
                   </div>
                 </div>
 

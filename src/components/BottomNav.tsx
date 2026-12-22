@@ -9,7 +9,7 @@ import {
   UserRound,
   Users,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppState } from '../context/AppStateContext';
 import type { Portal } from '../types';
@@ -50,11 +50,16 @@ function NavButton({
 
 export function BottomNav({ portal }: { portal: Portal }) {
   const { activeTab, setActiveTab, scannerOpen, setScannerOpen } = useAppState();
+  const [artisanSection, setArtisanSection] = useState<'studio-top' | 'walkins' | 'tag-generator'>(
+    'studio-top',
+  );
 
-  const scrollToSection = (id: string) =>
+  const scrollToSection = (id: 'studio-top' | 'walkins' | 'tag-generator') => {
+    setArtisanSection(id);
     window.requestAnimationFrame(() =>
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
     );
+  };
 
   if (portal === 'artisan') {
     return (
@@ -65,17 +70,19 @@ export function BottomNav({ portal }: { portal: Portal }) {
         >
           <NavButton
             label="Studio"
-            active
+            active={artisanSection === 'studio-top'}
             onClick={() => scrollToSection('studio-top')}
             icon={<Store className="size-5" />}
           />
           <NavButton
             label="Walk-ins"
+            active={artisanSection === 'walkins'}
             onClick={() => scrollToSection('walkins')}
             icon={<Users className="size-5" />}
           />
           <NavButton
             label="New tag"
+            active={artisanSection === 'tag-generator'}
             onClick={() => scrollToSection('tag-generator')}
             icon={<Tags className="size-5" />}
           />

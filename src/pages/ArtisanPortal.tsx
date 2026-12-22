@@ -7,6 +7,7 @@ import {
   IndianRupee,
   LoaderCircle,
   QrCode,
+  RefreshCw,
   Store,
   Tags,
   Users,
@@ -30,6 +31,7 @@ export function ArtisanPortal() {
     updateSpotPriceRange,
     createSpot,
     generateCraft,
+    refreshData,
     dataLoading,
   } = useAppState();
   const studio = spots.find((s) => s.artisanUserId === user?.id) ?? null;
@@ -570,16 +572,26 @@ export function ArtisanPortal() {
               </section>
 
               <section id="walkins" className="mt-6 scroll-mt-28">
-                <div className="flex items-end justify-between">
+                <div className="flex items-end justify-between gap-2">
                   <div>
                     <p className="section-kicker">Direct bookings</p>
                     <h2 className="mt-1 font-display text-2xl font-semibold">
                       Guests at your door
                     </h2>
                   </div>
-                  <span className="numeric pb-1 text-[10px] font-bold text-live">
-                    {studioBookings.length} total
-                  </span>
+                  <div className="flex items-center gap-2 pb-1">
+                    <span className="numeric text-[10px] font-bold text-live">
+                      {studioBookings.length} total
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void refreshData()}
+                      className="squish-btn inline-flex min-h-8 items-center gap-1 rounded-full border border-border bg-card px-2.5 text-[10px] font-bold text-primary hover:border-[#B8893B]"
+                      aria-label="Refresh walk-ins"
+                    >
+                      <RefreshCw className="size-3" /> Refresh
+                    </button>
+                  </div>
                 </div>
 
                 <div className="mt-3 overflow-hidden rounded-3xl border border-border bg-card">
@@ -600,7 +612,12 @@ export function ArtisanPortal() {
                           {w.guestName.charAt(0)}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-extrabold">{w.guestName}</p>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="truncate text-xs font-extrabold">{w.guestName}</p>
+                            <span className="numeric rounded-full bg-ochre-soft px-2 py-0.5 text-[9px] font-bold text-primary">
+                              {w.passCode}
+                            </span>
+                          </div>
                           <p className="numeric mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
                             <Clock3 className="size-3" /> {w.slot} · {w.guests}{' '}
                             {w.guests === 1 ? 'guest' : 'guests'}
@@ -610,7 +627,7 @@ export function ArtisanPortal() {
                           <p className="text-sm font-extrabold text-live">
                             +{formatINR(w.amount)}
                           </p>
-                          <p className="mt-1 text-[9px] text-muted-foreground">₹0 deducted</p>
+                          <p className="mt-1 text-[9px] text-muted-foreground">Confirmed</p>
                         </div>
                       </div>
                     ))
