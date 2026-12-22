@@ -290,6 +290,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!portalClient) {
       throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.');
     }
+
+    // Pre-check whether Google OAuth is enabled so the browser doesn't get sent
+    // to Supabase's raw 400 JSON error page.
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+    const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
+    if (supabaseUrl && supabaseAnonKey) {
+      try {
+        const res = await fetch(`${supabaseUrl}/auth/v1/settings`, {
+          headers: { apikey: supabaseAnonKey },
+        });
+        if (res.ok) {
+          const settings = (await res.json()) as { external?: { google?: boolean } };
+          if (settings?.external?.google === false) {
+            throw new Error(
+              'Google Sign-In is not enabled yet in Supabase. Turn on Google under Authentication → Providers → Google (with your Google Cloud OAuth Client ID & Secret), or sign in with email and password.',
+            );
+          }
+        }
+      } catch (checkErr) {
+        if (checkErr instanceof Error && checkErr.message.includes('Google Sign-In is not enabled')) {
+          throw checkErr;
+        }
+        // Ignore network errors during pre-check and fall through to normal OAuth
+      }
+    }
+
     sessionStorage.setItem(`btp-portal-${portal}`, portal);
     const { error } = await portalClient.auth.signInWithOAuth({
       provider: 'google',
