@@ -49,16 +49,68 @@ export function SplashIntro({ onDone }: { onDone: () => void }) {
         <CornerFlourish position="bl" className="absolute bottom-3 left-3" />
         <CornerFlourish position="br" className="absolute bottom-3 right-3" />
 
-        {/* Small stamp-red postmark */}
-        <div
+        {/* Animated Mysuru-inspired palace emblem */}
+        <svg
+          viewBox="0 0 120 62"
+          className="mx-auto mb-3 h-14 w-28 text-[#B8893B]"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           aria-hidden="true"
-          className="mx-auto flex size-16 flex-col items-center justify-center rounded-full border-2 border-dashed border-[#9E2B25] text-[#9E2B25] opacity-85 -rotate-6"
         >
-          <span className="text-[8px] font-bold uppercase tracking-[0.18em]">Mysuru</span>
-          <span className="font-hand text-base leading-none">Post</span>
-        </div>
+          <motion.path
+            d="M60 6 C53 14 47 22 47 30 L73 30 C73 22 67 14 60 6 Z"
+            initial={{ pathLength: 0, opacity: 0 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          />
+          <motion.line
+            x1="60"
+            y1="2"
+            x2="60"
+            y2="6"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
+          />
+          <motion.path
+            d="M32 25 C28 30 24 35 24 40 L40 40 C40 35 36 30 32 25 Z"
+            initial={{ pathLength: 0, opacity: 0 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ duration: 0.7, delay: 0.25 }}
+          />
+          <motion.path
+            d="M88 25 C84 30 80 35 80 40 L96 40 C96 35 92 30 88 25 Z"
+            initial={{ pathLength: 0, opacity: 0 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ duration: 0.7, delay: 0.25 }}
+          />
+          <motion.path
+            d="M12 56 L12 40 L108 40 L108 56"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.85, delay: 0.35 }}
+          />
+          <motion.path
+            d="M47 56 L47 47 A13 13 0 0 1 73 47 L73 56"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.7, delay: 0.45 }}
+          />
+          <motion.line
+            x1="4"
+            y1="56"
+            x2="116"
+            y2="56"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.6, delay: 0.5 }}
+          />
+        </svg>
 
-        <p className="mt-5 font-hand text-2xl text-[#9E2B25]">Dear Traveller...</p>
+        <p className="mt-2 font-hand text-2xl text-[#9E2B25]">Dear Traveller...</p>
         <h1 className="mt-1 font-display text-4xl font-bold tracking-[-0.02em] text-[#2A1A10] sm:text-5xl">
           Beyond the <span className="italic text-[#B8893B]">Palace</span>
         </h1>

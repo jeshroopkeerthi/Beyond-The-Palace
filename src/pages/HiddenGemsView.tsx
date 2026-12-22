@@ -156,6 +156,7 @@ export function HiddenGemsView() {
                   alt={`${gem.name} in ${gem.neighborhood}, Mysuru`}
                   placeholderLabel={gem.name}
                   fileHint={`public${gem.imageUrl}`}
+                  locationLabel={`${gem.name} · ${gem.neighborhood}`}
                   className={`${aspectClass} w-full`}
                 />
                 {gem.notOnTouristMap && (
@@ -174,6 +175,9 @@ export function HiddenGemsView() {
                 </h3>
                 <p className="mt-2 flex items-center gap-1.5 text-sm italic text-[#5C4332]">
                   <MapPin className="size-3.5 text-[#9E2B25]" /> {gem.neighborhood}
+                </p>
+                <p className="numeric mt-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#9E2B25]/85">
+                  {gem.lat.toFixed(4)}° N, {gem.lng.toFixed(4)}° E
                 </p>
                 <p className="mt-3 text-base font-semibold text-[#3B2416]">
                   Feature: {gem.feature}

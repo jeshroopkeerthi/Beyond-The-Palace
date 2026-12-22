@@ -1,4 +1,4 @@
-import { BadgeCheck, Check, ChevronRight, Clock3, MapPin, Plus, Star } from 'lucide-react';
+import { BadgeCheck, Bookmark, ChevronRight, Clock3, MapPin, Star } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { formatINR, formatStatus } from '../lib/format';
 import type { Spot } from '../types';
@@ -67,14 +67,15 @@ export function SpotCard({ spot }: { spot: Spot }) {
             e.stopPropagation();
             toggleTrailStop(spot.id);
           }}
-          aria-label={inTrail ? `Remove ${spot.shortName} from trail` : `Add ${spot.shortName} to trail`}
-          className={`pressable absolute bottom-3 right-3 flex size-11 items-center justify-center rounded-full border shadow-paper ${
+          aria-label={inTrail ? `Remove ${spot.shortName} bookmark from trail` : `Bookmark ${spot.shortName} to trail`}
+          title={inTrail ? 'Bookmarked in My Trail' : 'Bookmark to My Trail'}
+          className={`pressable absolute right-3 top-0 flex h-12 w-9 items-end justify-center rounded-b-lg border-x border-b pb-2 shadow-paper transition-all duration-200 ${
             inTrail
-              ? 'stamp-pop border-live bg-live text-live-foreground'
-              : 'border-border bg-background text-primary hover:scale-105'
+              ? 'stamp-pop border-[#B8893B] bg-[#9E2B25] text-[#F4EBD9]'
+              : 'border-[#B8893B]/60 bg-[#F8F1E2]/95 text-[#3B2416] hover:bg-[#3B2416] hover:text-[#B8893B]'
           }`}
         >
-          {inTrail ? <Check className="size-4" /> : <Plus className="size-5" />}
+          <Bookmark className={`size-4 ${inTrail ? 'fill-current' : ''}`} />
         </button>
       </div>
 
@@ -92,9 +93,12 @@ export function SpotCard({ spot }: { spot: Spot }) {
           </span>
         </div>
 
-        <h3 className="mt-2 min-h-[50px] font-display text-[21px] font-semibold leading-6 tracking-[-0.015em]">
+        <h3 className="mt-2 min-h-[48px] font-display text-[21px] font-semibold leading-6 tracking-[-0.015em]">
           {spot.shortName}
         </h3>
+        <p className="numeric mt-0.5 text-[9px] font-semibold tracking-[0.08em] text-[#9E2B25]/85">
+          {spot.geo.lat.toFixed(4)}° N, {spot.geo.lng.toFixed(4)}° E
+        </p>
         <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-muted-foreground">
           {spot.story}
         </p>

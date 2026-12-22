@@ -1,5 +1,5 @@
 import { BottomNav } from '../components/BottomNav';
-import { TravelRouteProgress } from '../components/EditorialMotion';
+import { GoldenThread } from '../components/GoldenThread';
 import { FloralMotifDivider, PalaceArchBorder } from '../components/HeritageOrnaments';
 import { PortalHeader } from '../components/PortalHeader';
 import { QrScannerModal } from '../components/QrScannerModal';
@@ -16,7 +16,7 @@ export function TravelerPortal() {
 
   return (
     <div className="postcard-paper min-h-screen bg-[#F4EBD9] text-[#2A1A10]">
-      <TravelRouteProgress />
+      <GoldenThread />
       <PortalHeader portal="traveler" />
       <main className="pb-24 pt-0">
         <div key={activeTab} className="tab-enter">

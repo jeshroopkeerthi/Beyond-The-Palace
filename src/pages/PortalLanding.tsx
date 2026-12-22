@@ -1,14 +1,15 @@
 import { ArrowDown, ArrowRight, Compass, HelpCircle, MapPin, Store } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChapterIndicator } from '../components/ChapterIndicator';
 import {
   ImageReveal,
   MagneticButton,
   ParallaxFrame,
   SplitHeadline,
   TiltGlareCard,
-  TravelRouteProgress,
 } from '../components/EditorialMotion';
+import { GoldenThread } from '../components/GoldenThread';
 import {
   CornerFlourish,
   FloralMotifDivider,
@@ -16,10 +17,18 @@ import {
   PalaceArchBorder,
 } from '../components/HeritageOrnaments';
 import { JournalPhoto } from '../components/JournalPhoto';
+import { RoyalArchive } from '../components/RoyalArchive';
 import { SplashIntro } from '../components/SplashIntro';
 import { WelcomePopup } from '../components/WelcomePopup';
 
 const POSTCARD_SEEN_KEY = 'btp-postcard-seen';
+const CHAPTERS = [
+  { id: 'cover', page: '00', title: 'POSTCARD' },
+  { id: 'the-unseen', page: '01', title: 'THE UNSEEN' },
+  { id: 'the-makers', page: '02', title: 'THE MAKERS' },
+  { id: 'royal-archive', page: '03', title: 'ROYAL ARCHIVE' },
+  { id: 'the-stories', page: '04', title: 'THE STORIES' },
+];
 
 export function PortalLanding() {
   const [showSplash, setShowSplash] = useState<boolean>(() => {
@@ -45,8 +54,9 @@ export function PortalLanding() {
   };
 
   return (
-    <div className="postcard-paper min-h-screen overflow-x-clip text-[#2A1A10]">
-      <TravelRouteProgress />
+    <div id="cover" className="postcard-paper min-h-screen overflow-x-clip text-[#2A1A10]">
+      <GoldenThread />
+      <ChapterIndicator chapters={CHAPTERS} />
       {showSplash && <SplashIntro onDone={handleSplashDone} />}
 
       {/* Minimal Editorial Masthead */}
@@ -134,6 +144,7 @@ export function PortalLanding() {
                   alt="Vintage view of Mysuru Palace heritage architecture"
                   placeholderLabel="Vintage Mysuru Palace"
                   fileHint="public/images/mysuru-palace-vintage.jpg"
+                  locationLabel="Amba Vilas Palace · Mysuru"
                   className="aspect-[4/3] w-full"
                 />
                 <p className="mt-2 flex items-center justify-between px-1 font-hand text-xl text-[#3B2416]">
@@ -151,6 +162,7 @@ export function PortalLanding() {
                   alt="Historic lane and flower stalls of Devaraja Market, Mysuru"
                   placeholderLabel="Devaraja Market Lane"
                   fileHint="public/images/devaraja-market-vintage.jpg"
+                  locationLabel="Devaraja Market · Sayyaji Rao Rd"
                   className="aspect-[4/3] w-full"
                 />
                 <p className="mt-1 px-1 font-hand text-lg text-[#5C4332]">
@@ -306,8 +318,13 @@ export function PortalLanding() {
 
       <PalaceArchBorder />
 
-      {/* SECTION 03 — DARK HERITAGE BROWN: THE STORIES */}
-      <footer className="bg-[#3B2416] px-5 pb-14 pt-16 text-[#F4EBD9] sm:pt-20">
+      {/* SECTION 03 — MUSEUM ARCHIVE: THE ROYAL ARCHIVE */}
+      <div id="royal-archive">
+        <RoyalArchive />
+      </div>
+
+      {/* SECTION 04 — DARK HERITAGE BROWN: THE STORIES */}
+      <footer id="the-stories" className="bg-[#3B2416] px-5 pb-14 pt-16 text-[#F4EBD9] sm:pt-20">
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#B8893B]/30 pb-6">
             <div>

@@ -2,6 +2,9 @@ import { Clock3, LoaderCircle, LogOut, RefreshCw, ShieldAlert, XCircle } from 'l
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { AccessibilityControls } from './components/AccessibilityControls';
+import { RoyalBackToTop } from './components/RoyalBackToTop';
+import { AccessibilityProvider } from './context/AccessibilityContext';
 import { AppStateProvider } from './context/AppStateContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AdminLoginPage } from './pages/AdminLoginPage';
@@ -112,10 +115,11 @@ function PortalGuard({ portal, children }: { portal: Portal; children: ReactNode
 
 export function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppStateProvider>
-          <Routes>
+    <AccessibilityProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <AppStateProvider>
+            <Routes>
             <Route path="/" element={<PortalLanding />} />
             <Route path="/auth" element={<PortalLanding />} />
             <Route path="/traveler/login" element={<AuthPage portal="traveler" />} />
@@ -163,10 +167,13 @@ export function App() {
               }
             />
             <Route path="*" element={<NotFound />} />
-          </Routes>
-          <Toaster position="top-center" closeButton />
-        </AppStateProvider>
-      </AuthProvider>
-    </BrowserRouter>
+            </Routes>
+            <AccessibilityControls />
+            <RoyalBackToTop />
+            <Toaster position="top-center" closeButton />
+          </AppStateProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </AccessibilityProvider>
   );
 }
