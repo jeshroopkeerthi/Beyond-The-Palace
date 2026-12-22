@@ -323,16 +323,9 @@ export function PortalLanding() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-8 md:grid-cols-3">
+          <div className="mt-10 grid gap-8 md:grid-cols-2">
             <div>
-              <p className="font-display text-xl font-semibold text-[#B8893B]">0% Commission</p>
-              <p className="mt-2 text-base leading-6 text-[#F4EBD9]/75">
-                Every visit, walk-in, and appreciation note connects travellers straight to the
-                studio door.
-              </p>
-            </div>
-            <div>
-              <p className="font-display text-xl font-semibold text-[#B8893B]">18 Real Places</p>
+              <p className="font-display text-xl font-semibold text-[#B8893B]">24 Real Places</p>
               <p className="mt-2 text-base leading-6 text-[#F4EBD9]/75">
                 Heritage landmarks, traditional craft workshops, doll museums, and classic Mysuru
                 eateries with location QR codes.
