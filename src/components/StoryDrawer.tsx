@@ -6,7 +6,6 @@ import { formatINR, formatStatus } from '../lib/format';
 import { BookingFlow } from './BookingFlow';
 import { CraftArt } from './CraftArt';
 import { SheetModal } from './SheetModal';
-import { VoiceNotePlayer } from './VoiceNotePlayer';
 
 export function StoryDrawer() {
   const { spots, storySpotId, closeStory, trailIds, toggleTrailStop, reviews, addReview, getSpotRating } =
@@ -98,8 +97,6 @@ export function StoryDrawer() {
         </div>
 
         <p className="text-sm leading-7 text-muted-foreground">{spot.description}</p>
-
-        <VoiceNotePlayer spot={spot} />
 
         <div className="rounded-2xl border border-border bg-background p-4">
           <div className="flex items-start justify-between gap-4">
