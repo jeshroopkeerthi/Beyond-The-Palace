@@ -1,4 +1,4 @@
-import { Accessibility, Languages, Moon, Sun, Type, X } from 'lucide-react';
+import { Accessibility, Languages, LoaderCircle, Moon, Sun, Type, X } from 'lucide-react';
 import { useState } from 'react';
 import { type TextScale, useAccessibility } from '../context/AccessibilityContext';
 
@@ -10,11 +10,21 @@ const TEXT_SCALES: { value: TextScale; label: string }[] = [
 
 export function AccessibilityControls() {
   const [open, setOpen] = useState(false);
-  const { afterSunset, textScale, language, toggleAfterSunset, setTextScale, setLanguage } =
-    useAccessibility();
+  const {
+    afterSunset,
+    textScale,
+    language,
+    translating,
+    toggleAfterSunset,
+    setTextScale,
+    setLanguage,
+  } = useAccessibility();
 
   return (
-    <div className="fixed bottom-24 left-4 z-[85] sm:bottom-6 sm:left-6">
+    <div
+      translate="no"
+      className="notranslate fixed bottom-24 left-4 z-[900] sm:bottom-6 sm:left-6"
+    >
       {open && (
         <div
           role="dialog"
@@ -57,15 +67,27 @@ export function AccessibilityControls() {
                 type="button"
                 aria-pressed={language === 'kn'}
                 onClick={() => setLanguage('kn')}
-                className={`squish-btn min-h-9 rounded-xl border text-xs font-bold ${
+                className={`squish-btn flex min-h-9 items-center justify-center gap-1 rounded-xl border text-xs font-bold ${
                   language === 'kn'
                     ? 'border-[#B8893B] bg-[#3B2416] text-[#F4EBD9]'
                     : 'border-border bg-card text-foreground'
                 }`}
               >
+                {translating && language === 'kn' && (
+                  <LoaderCircle className="size-3 animate-spin" />
+                )}
                 ಕನ್ನಡ
               </button>
             </div>
+            {language === 'kn' && (
+              <button
+                type="button"
+                onClick={() => setLanguage('en')}
+                className="squish-btn mt-2 flex min-h-9 w-full items-center justify-center rounded-xl border border-[#9E2B25] bg-[#9E2B25] text-[11px] font-bold text-[#F4EBD9]"
+              >
+                Switch back to English
+              </button>
+            )}
           </div>
 
           {/* Text Size */}
@@ -121,16 +143,35 @@ export function AccessibilityControls() {
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-label="Open accessibility, Kannada translation, and After Sunset mode"
-        className="squish-btn flex size-12 items-center justify-center rounded-full border-2 border-[#B8893B] bg-[#3B2416] text-[#F4EBD9] shadow-lifted"
-        title="Accessibility · ಕನ್ನಡ · After Sunset"
-      >
-        <Accessibility className="size-5" />
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label="Open accessibility, Kannada translation, and After Sunset mode"
+          className="squish-btn flex size-12 items-center justify-center rounded-full border-2 border-[#B8893B] bg-[#3B2416] text-[#F4EBD9] shadow-lifted"
+          title="Accessibility · ಕನ್ನಡ · After Sunset"
+        >
+          {translating ? (
+            <LoaderCircle className="size-5 animate-spin text-[#B8893B]" />
+          ) : (
+            <Accessibility className="size-5" />
+          )}
+        </button>
+
+        {/* One-click return to English pill whenever Kannada is active */}
+        {language === 'kn' && (
+          <button
+            type="button"
+            onClick={() => setLanguage('en')}
+            aria-label="Translate page back to English"
+            className="squish-btn flex min-h-10 items-center gap-1.5 rounded-full border-2 border-[#B8893B] bg-[#9E2B25] px-3.5 text-xs font-bold text-[#F4EBD9] shadow-lifted"
+          >
+            <Languages className="size-3.5" />
+            <span>English</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 }

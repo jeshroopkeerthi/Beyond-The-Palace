@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 export type TextScale = 100 | 115 | 130;
 export type SiteLang = 'en' | 'kn';
@@ -7,6 +7,7 @@ interface AccessibilityContextValue {
   afterSunset: boolean;
   textScale: TextScale;
   language: SiteLang;
+  translating: boolean;
   toggleAfterSunset: () => void;
   setTextScale: (scale: TextScale) => void;
   setLanguage: (lang: SiteLang) => void;
@@ -18,28 +19,48 @@ const STORAGE_THEME = 'btp-after-sunset';
 const STORAGE_SCALE = 'btp-text-scale';
 const STORAGE_LANG = 'btp-lang';
 
-function setGoogleTranslateCookie(lang: SiteLang) {
+function clearGoogleTranslateCookies() {
   try {
-    const val = lang === 'kn' ? '/en/kn' : '/en/en';
-    document.cookie = `googtrans=${val}; path=/`;
+    const expiry = 'expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0';
     const host = window.location.hostname;
-    if (host.includes('.')) {
-      document.cookie = `googtrans=${val}; path=/; domain=.${host}`;
+    const hostParts = host.split('.');
+    const paths = ['/', window.location.pathname];
+
+    for (const path of paths) {
+      document.cookie = `googtrans=; ${expiry}; path=${path}`;
+      document.cookie = `googtrans=; ${expiry}; path=${path}; domain=${host}`;
+      if (host.includes('.')) {
+        document.cookie = `googtrans=; ${expiry}; path=${path}; domain=.${host}`;
+      }
+      if (hostParts.length > 2) {
+        const parentDomain = hostParts.slice(-2).join('.');
+        document.cookie = `googtrans=; ${expiry}; path=${path}; domain=${parentDomain}`;
+        document.cookie = `googtrans=; ${expiry}; path=${path}; domain=.${parentDomain}`;
+      }
     }
   } catch {
     // Ignore cookie errors
   }
 }
 
-function triggerGoogleTranslate(lang: SiteLang) {
-  setGoogleTranslateCookie(lang);
-  const combo = document.querySelector<HTMLSelectElement>('select.goog-te-combo');
-  if (combo) {
-    combo.value = lang === 'kn' ? 'kn' : '';
-    combo.dispatchEvent(new Event('change'));
-    return true;
+function setKannadaCookie() {
+  try {
+    const host = window.location.hostname;
+    document.cookie = 'googtrans=/en/kn; path=/';
+    if (host.includes('.')) {
+      document.cookie = `googtrans=/en/kn; path=/; domain=.${host}`;
+    }
+  } catch {
+    // Ignore cookie errors
   }
-  return false;
+}
+
+function selectGoogleLanguage(langCode: string): boolean {
+  const combo = document.querySelector<HTMLSelectElement>('select.goog-te-combo');
+  if (!combo) return false;
+  combo.value = langCode;
+  combo.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
 }
 
 declare global {
@@ -82,6 +103,18 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     }
   });
 
+  const [translating, setTranslating] = useState(false);
+  const pollRef = useRef<number | null>(null);
+
+  const stopPolling = useCallback(() => {
+    if (pollRef.current !== null) {
+      window.clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => stopPolling(), [stopPolling]);
+
   // Apply "After Sunset" dark mode class on <html>
   useEffect(() => {
     const root = document.documentElement;
@@ -107,8 +140,26 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     }
   }, [textScale]);
 
-  // Initialize Google Translate element on demand for whole-page Kannada translation
-  const loadTranslateScript = useCallback((targetLang: SiteLang) => {
+  const applyKannadaTranslation = useCallback(() => {
+    setKannadaCookie();
+    setTranslating(true);
+    stopPolling();
+
+    const triggerWhenReady = () => {
+      let attempts = 0;
+      if (selectGoogleLanguage('kn')) {
+        window.setTimeout(() => setTranslating(false), 600);
+        return;
+      }
+      pollRef.current = window.setInterval(() => {
+        attempts += 1;
+        if (selectGoogleLanguage('kn') || attempts >= 25) {
+          stopPolling();
+          window.setTimeout(() => setTranslating(false), 400);
+        }
+      }, 200);
+    };
+
     window.googleTranslateElementInit = () => {
       if (window.google?.translate?.TranslateElement) {
         const container = document.getElementById('google_translate_element');
@@ -122,17 +173,13 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
             'google_translate_element',
           );
         }
-        window.setTimeout(() => {
-          triggerGoogleTranslate(targetLang);
-        }, 350);
+        triggerWhenReady();
       }
     };
 
     const existing = document.getElementById('btp-google-translate-script');
     if (existing) {
-      if (!triggerGoogleTranslate(targetLang)) {
-        window.setTimeout(() => triggerGoogleTranslate(targetLang), 450);
-      }
+      triggerWhenReady();
       return;
     }
 
@@ -140,38 +187,82 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     script.id = 'btp-google-translate-script';
     script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
     script.async = true;
+    script.onerror = () => {
+      stopPolling();
+      setTranslating(false);
+    };
     document.body.appendChild(script);
-  }, []);
+  }, [stopPolling]);
 
+  // Run Kannada translation on initial mount if user previously picked Kannada
   useEffect(() => {
     document.documentElement.lang = language === 'kn' ? 'kn' : 'en';
-    try {
-      localStorage.setItem(STORAGE_LANG, language);
-    } catch {
-      // Ignore storage errors
-    }
     if (language === 'kn') {
-      loadTranslateScript('kn');
-    } else if (document.getElementById('btp-google-translate-script')) {
-      triggerGoogleTranslate('en');
+      applyKannadaTranslation();
+    } else {
+      clearGoogleTranslateCookies();
     }
-  }, [language, loadTranslateScript]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const setLanguage = useCallback(
+    (nextLang: SiteLang) => {
+      stopPolling();
+      try {
+        localStorage.setItem(STORAGE_LANG, nextLang);
+      } catch {
+        // Ignore storage errors
+      }
+      document.documentElement.lang = nextLang === 'kn' ? 'kn' : 'en';
+
+      if (nextLang === 'kn') {
+        setLanguageState('kn');
+        applyKannadaTranslation();
+        return;
+      }
+
+      // Switching back to English: reliably clear all googtrans cookies and reload
+      // if Google Translate modified the DOM so React returns to clean original English.
+      setTranslating(false);
+      setLanguageState('en');
+      clearGoogleTranslateCookies();
+
+      const isTranslatedDom =
+        document.documentElement.classList.contains('translated-ltr') ||
+        document.documentElement.classList.contains('translated-rtl') ||
+        document.cookie.includes('googtrans=/en/kn') ||
+        document.querySelector('font[style*="vertical-align"]') !== null;
+
+      if (isTranslatedDom || document.getElementById('btp-google-translate-script')) {
+        // Try restoring via Google's internal restore button first if present,
+        // and always reload so React's original English text nodes are 100% restored.
+        window.location.reload();
+      }
+    },
+    [applyKannadaTranslation, stopPolling],
+  );
 
   const value = useMemo<AccessibilityContextValue>(
     () => ({
       afterSunset,
       textScale,
       language,
+      translating,
       toggleAfterSunset: () => setAfterSunset((v) => !v),
       setTextScale: (scale) => setTextScaleState(scale),
-      setLanguage: (lang) => setLanguageState(lang),
+      setLanguage,
     }),
-    [afterSunset, textScale, language],
+    [afterSunset, textScale, language, translating, setLanguage],
   );
 
   return (
     <AccessibilityContext.Provider value={value}>
-      <div id="google_translate_element" className="hidden" aria-hidden="true" />
+      {/* Keep Google Translate container off-screen instead of display:none so the widget initializes reliably */}
+      <div
+        id="google_translate_element"
+        aria-hidden="true"
+        style={{ position: 'fixed', left: '-9999px', top: 0, width: 1, height: 1, overflow: 'hidden' }}
+      />
       {children}
     </AccessibilityContext.Provider>
   );
