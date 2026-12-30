@@ -121,6 +121,97 @@ html.after-sunset .postcard-paper {
     radial-gradient(circle at 86% 80%, rgba(198, 83, 74, 0.06) 0, transparent 32%);
 }
 
+/* High-contrast "After Sunset" overrides for hardcoded light-mode editorial hex classes */
+html.after-sunset [class*="text-[#2A1A10]"],
+html.after-sunset [class*="text-[#211A16]"],
+html.after-sunset [class*="text-[#23211D]"],
+html.after-sunset [class*="text-[#0F1115]"],
+html.after-sunset [class*="text-[#3B2416]"],
+html.after-sunset [class*="text-[#3D462B]"] {
+  color: #f4ebd9 !important;
+}
+
+html.after-sunset [class*="text-[#5C4332]"],
+html.after-sunset [class*="text-[#5C4E43]"],
+html.after-sunset [class*="text-[#5C584E]"],
+html.after-sunset [class*="text-[#5C6370]"],
+html.after-sunset [class*="text-[#6B7280]"],
+html.after-sunset [class*="text-[#6B754E]"] {
+  color: #d6c7b2 !important;
+}
+
+html.after-sunset [class*="text-[#9E2B25]"],
+html.after-sunset [class*="text-[#713B32]"] {
+  color: #f08e7d !important;
+}
+
+html.after-sunset [class*="text-[#B8893B]"],
+html.after-sunset [class*="text-[#B58B50]"],
+html.after-sunset [class*="text-[#C69C46]"] {
+  color: #e3b868 !important;
+}
+
+/* Warm evening surfaces for hardcoded ivory/cream/slate panels */
+html.after-sunset [class*="bg-[#F4EBD9]"],
+html.after-sunset [class*="bg-[#F3EBDD]"],
+html.after-sunset [class*="bg-[#F9F6F0]"],
+html.after-sunset [class*="bg-[#FFFAF1]"] {
+  background-color: #17120f !important;
+}
+
+html.after-sunset [class*="bg-[#F8F1E2]"],
+html.after-sunset [class*="bg-[#F8F2E7]"],
+html.after-sunset [class*="bg-[#EFE3CC]"],
+html.after-sunset [class*="bg-[#EDE3D1]"],
+html.after-sunset [class*="bg-[#E8DAC0]"],
+html.after-sunset [class*="bg-[#F2EDE2]"],
+html.after-sunset [class*="bg-[#F1F4F8]"] {
+  background-color: #241c16 !important;
+  color: #f4ebd9 !important;
+}
+
+/* Keep solid dark button text crisp when placed on gold/stamp-red fills */
+html.after-sunset .stamp-btn,
+html.after-sunset .stamp-btn * {
+  color: #f4ebd9 !important;
+}
+
+html.after-sunset [class*="bg-[#B8893B]"],
+html.after-sunset [class*="bg-[#B58B50]"],
+html.after-sunset [class*="bg-[#C69C46]"] {
+  color: #1a130e !important;
+}
+
+/* Readable borders & dividers after sunset */
+html.after-sunset [class*="border-[#3B2416]"],
+html.after-sunset [class*="border-[#D4C3A4]"],
+html.after-sunset [class*="border-[#D9CCB4]"],
+html.after-sunset [class*="border-[#D2C3A8]"],
+html.after-sunset [class*="border-[#DFD6C3]"],
+html.after-sunset [class*="border-[#E4DFD4]"],
+html.after-sunset [class*="border-[#E2E7EE]"] {
+  border-color: rgba(212, 168, 89, 0.28) !important;
+}
+
+/* Crisp readable inputs, selects, textareas & placeholders */
+html.after-sunset input,
+html.after-sunset textarea,
+html.after-sunset select {
+  background-color: #2b211a !important;
+  color: #f4ebd9 !important;
+  border-color: rgba(212, 168, 89, 0.35) !important;
+}
+
+html.after-sunset input::placeholder,
+html.after-sunset textarea::placeholder {
+  color: #b8a790 !important;
+}
+
+/* Ensure QR code SVG wrappers stay bright white so cameras scan accurately */
+html.after-sunset .bg-white:has(svg) {
+  background-color: #ffffff !important;
+}
+
 /* Hide Google Translate's default floating top bar cleanly */
 .goog-te-banner-frame,
 iframe.goog-te-banner-frame,
