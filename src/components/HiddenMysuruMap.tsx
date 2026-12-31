@@ -64,7 +64,6 @@ export function HiddenMysuruMap({
         fillOpacity: 1,
         color: '#F4EBD9',
         weight: isSelected ? 4 : 3,
-        className: isSelected ? 'map-pin-pulse' : '',
       })
         .bindTooltip(`${gem.name}${gem.notOnTouristMap ? ' ★' : ''}`, {
           direction: 'top',

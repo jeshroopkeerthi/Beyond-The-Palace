@@ -678,7 +678,9 @@ body {
 }
 
 .map-pin-pulse {
-  animation: map-pin-soft-pulse 3s ease-in-out infinite;
+  /* Keep selected Leaflet SVG pins stationary at their exact coordinates */
+  animation: none;
+  transform: none;
 }
 
 /* Disable non-essential animations when user prefers reduced motion */
