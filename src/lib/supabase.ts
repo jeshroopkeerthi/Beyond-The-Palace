@@ -26,9 +26,27 @@ export function getSupabaseForPortal(portal: Portal): SupabaseClient | null {
   const existing = clients.get(portal);
   if (existing) return existing;
 
+  // Admin uses sessionStorage so closing the browser tab immediately clears the
+  // session and forces a fresh login next time.
+  const storage =
+    typeof window !== 'undefined'
+      ? portal === 'admin'
+        ? window.sessionStorage
+        : window.localStorage
+      : undefined;
+
+  if (portal === 'admin' && typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem('btp-auth-admin');
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   const client = createClient(supabaseUrl!, supabaseAnonKey!, {
     auth: {
       storageKey: `btp-auth-${portal}`,
+      storage,
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,

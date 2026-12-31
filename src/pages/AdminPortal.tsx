@@ -91,6 +91,25 @@ export function AdminPortal() {
     void loadProfiles();
   }, [loadProfiles]);
 
+  // Ensure closing the tab or navigating away to another URL logs out Admin immediately
+  useEffect(() => {
+    const clearAdminSession = () => {
+      try {
+        window.sessionStorage.removeItem('btp-auth-admin');
+        window.localStorage.removeItem('btp-auth-admin');
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    window.addEventListener('pagehide', clearAdminSession);
+    window.addEventListener('beforeunload', clearAdminSession);
+    return () => {
+      window.removeEventListener('pagehide', clearAdminSession);
+      window.removeEventListener('beforeunload', clearAdminSession);
+    };
+  }, []);
+
   const artisans = useMemo(() => profiles.filter((p) => p.portal === 'artisan'), [profiles]);
   const travelers = useMemo(() => profiles.filter((p) => p.portal === 'traveler'), [profiles]);
   const pendingArtisans = useMemo(

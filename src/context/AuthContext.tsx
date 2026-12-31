@@ -107,6 +107,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
 
   useEffect(() => {
+    // If the user leaves the /admin URL for any other route, immediately clear
+    // the admin session so returning to /admin always requires a fresh login.
+    if (activePortal !== 'admin' && typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.removeItem('btp-auth-admin');
+        window.localStorage.removeItem('btp-auth-admin');
+      } catch {
+        // Ignore storage errors
+      }
+      const adminClient = getSupabaseForPortal('admin');
+      if (adminClient) {
+        void adminClient.auth.signOut({ scope: 'local' });
+      }
+    }
+
     if (!supabase) {
       setLoading(false);
       return;
